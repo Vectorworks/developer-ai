@@ -2,7 +2,7 @@
 
 # Python-API-Dokumentation
 
-Verwenden Sie den jeweiligen <u>**AI-CONTEXT.md**</u> als Kontext, damit ein KI-Tool mit dieser API Code generieren und Skripte entwickeln kann (sogenanntes „Vibe-Coding“).
+Verwenden Sie den jeweiligen <u>**AI-CONTEXT.md**</u> als Kontext, damit ein KI-Tool mit diesem API Code generieren und Skripte entwickeln kann (sogenanntes „Vibe-Coding“).
 
 Referenzdokumentation des Vectorworks-Python-Moduls `api`, nach Vectorworks-Version:
 
