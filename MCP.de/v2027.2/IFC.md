@@ -52,7 +52,7 @@ Datenmanager-Zuordnungsdefinitionen befinden sich in der inaktiven Gruppe 'IFC D
 
 Liest die IFC-Daten eines Objekts so aus, wie sie beim IFC-Export berechnet werden.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
