@@ -7,6 +7,7 @@
 - [GitHub Copilot in VS Code](#github-copilot-in-vs-code)
 - [Claude Desktop](#claude-desktop)
 - [Claude Code](#claude-code)
+- [Antigravity in Gemini](#antigravity-in-gemini)
 
 # Einen KI-Client mit Vectorworks verbinden
 
@@ -55,3 +56,23 @@ Claude Code verwendet dasselbe Bundle in einem lokalen Plugin. Claude Desktop mu
    ```
 
 4. Starten Sie eine neue Claude-Code-Sitzung. Führen Sie `/plugin` aus, wählen Sie **Installed > vectorworks > Configure** und fügen Sie die kopierte URL unter **Vectorworks MCP server address** ein. Prüfen Sie mit `/mcp`, ob der Vectorworks-Server verbunden ist.
+
+## Antigravity in Gemini
+
+Antigravity in der Gemini-Desktop-App verbindet sich direkt mit der HTTP-URL, die Sie in eine Konfigurationsdatei eintragen. Dafür benötigen Sie weder ein Plugin noch ein Bundle. Die Schritte gelten für macOS; unter Windows gehen Sie ähnlich vor.
+
+1. Klicken Sie in der Gemini-Desktop-App oben im Fenster auf **Antigravity**.
+2. Öffnen Sie in der Seitenleiste **Customizations > Installed** und prüfen Sie, ob dort ein Abschnitt **MCP Servers** vorhanden ist. Klicken Sie auf **Copy Config File Path**; unter macOS lautet der Pfad `~/.gemini/config/mcp_config.json`.
+3. Öffnen Sie diese Datei in einem Editor für reinen Text, deaktivieren Sie intelligente Anführungszeichen und verwenden Sie folgenden Inhalt, mit der aus Vectorworks kopierten URL als `serverUrl`. Sind bereits andere Server eingetragen, ergänzen Sie nur den Eintrag `vectorworks` innerhalb von `mcpServers`.
+
+   ```json
+   {
+     "mcpServers": {
+       "vectorworks": {
+         "serverUrl": "http://localhost:8765"
+       }
+     }
+   }
+   ```
+
+4. Speichern Sie die Datei, ohne den Namen `mcp_config.json` zu ändern. Starten Sie die Gemini-App neu oder klicken Sie unter **MCP Servers** neben `vectorworks` auf **More actions (⋮) > Restart**. Sobald `vectorworks` als verbunden angezeigt wird, bitten Sie Antigravity in einer neuen Unterhaltung, die Ebenen der aktiven Zeichnung aufzulisten.
