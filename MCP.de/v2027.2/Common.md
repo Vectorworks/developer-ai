@@ -6,7 +6,7 @@
 
 [Zurück zum Index](README.md)
 
-Die Konventionen, denen alle Werkzeuge des Vectorworks-MCP-Servers folgen: Aufrufe und Ergebnisse, Objektreferenzen, Punkte und Farben, Einheiten, Optionen zur Erstellung, angewendete Einstellungen, Plug-in-Parameter, Seitennavigation, Auswirkungen, Risikostufen und Rückgängigmachen.
+Die Konventionen, denen alle Werkzeuge des Vectorworks-MCP-Servers folgen: Aufrufe und Ergebnisse, Objektreferenzen, Punkte und Farben, Einheiten, Optionen zur Erstellung, angewendete Einstellungen, Parameter für Intelligente Objekte, Seitennavigation, Auswirkungen, Risikostufen und Rückgängigmachen.
 
 ## Inhaltsverzeichnis
 
@@ -16,7 +16,7 @@ Die Konventionen, denen alle Werkzeuge des Vectorworks-MCP-Servers folgen: Aufru
   - [listToolGroups](#listtoolgroups)
   - [activateToolGroups](#activatetoolgroups)
   - [runToolBatch](#runtoolbatch)
-- [Ein Tool aufrufen](#ein-tool-aufrufen)
+- [Ein Werkzeug aufrufen](#ein-tool-aufrufen)
 - [Ergebnisse und Fehler](#ergebnisse-und-fehler)
 - [Objektreferenzen](#objektreferenzen)
 - [Punkte, Rechtecke und Farben](#punkte-rechtecke-und-farben)
@@ -26,7 +26,7 @@ Die Konventionen, denen alle Werkzeuge des Vectorworks-MCP-Servers folgen: Aufru
 - [Einheiten und Winkel](#einheiten-und-winkel)
 - [Optionen zur Erstellung](#optionen-zur-erstellung)
 - [Angewendete Einstellungen](#angewendete-einstellungen)
-- [Plug-in-Parameter](#plug-in-parameter)
+- [Parameter für Intelligente Objekte](#plug-in-parameter)
   - [Parameter auslesen](#parameter-auslesen)
   - [Parameter schreiben](#parameter-schreiben)
 - [Seitennavigation](#seitennavigation)
@@ -39,14 +39,14 @@ Die Konventionen, denen alle Werkzeuge des Vectorworks-MCP-Servers folgen: Aufru
 |---|---|
 | [Werkzeuggruppen und Aktivierung](#werkzeuggruppen-und-aktivierung) | Welche Werkzeuge verfügbar sind und wie Gruppen aktiviert werden. |
 | [Core-Gruppe](#core-gruppe) | Die drei Meta-Werkzeuge, die immer verfügbar sind: `listToolGroups`, `activateToolGroups`, `runToolBatch`. |
-| [Ein Tool aufrufen](#ein-tool-aufrufen) | Aufbau eines Aufrufs und seines Ergebnisses, mit einem Beispiel. |
+| [Ein Werkzeug aufrufen](#ein-tool-aufrufen) | Aufbau eines Aufrufs und seines Ergebnisses, mit einem Beispiel. |
 | [Ergebnisse und Fehler](#ergebnisse-und-fehler) | Ergebnisobjekte, Fehlermeldungen und zurückgerollte Aufrufe. |
 | [Objektreferenzen](#objektreferenzen) | Wie Werkzeuge Objekte in ihren Argumenten und Ergebnissen identifizieren. |
 | [Punkte, Rechtecke und Farben](#punkte-rechtecke-und-farben) | Die gemeinsamen Werteformate für Geometrie und Farbe. |
-| [Einheiten und Winkel](#einheiten-und-winkel) | Welteinheiten, Radiant und einige Ausnahmen. |
+| [Einheiten und Winkel](#einheiten-und-winkel) | maßstabsunabhängige Einheiten, Radiant und einige Ausnahmen. |
 | [Optionen zur Erstellung](#optionen-zur-erstellung) | Die Optionen, die jedes Erstellungswerkzeug akzeptiert: Klasse, Name und Auswahl. |
 | [Angewendete Einstellungen](#angewendete-einstellungen) | Wie Werkzeuge Einstellung für Einstellung melden, was sie geschrieben haben. |
-| [Plug-in-Parameter](#plug-in-parameter) | Parameter von Plug-in-Objekten auslesen und schreiben. |
+| [Parameter für Intelligente Objekte](#plug-in-parameter) | Parameter von Intelligenten Objekten auslesen und schreiben. |
 | [Seitennavigation](#seitennavigation) | Wie lange Listen seitenweise zurückgegeben werden. |
 | [Auswirkungen und Risikostufen](#auswirkungen-und-risikostufen) | Was ein Werkzeug ändern darf und wie Clients damit umgehen sollten. |
 | [Rückgängig machen](#rückgängig-machen) | Wie die Änderungen eines Werkzeugaufrufs für „Bearbeiten > Rückgängig“ aufgezeichnet werden. |
@@ -64,25 +64,26 @@ Die Werkzeuge sind in Werkzeuggruppen organisiert. Die Werkzeugliste des Servers
   - **Alle Werkzeuge aktivieren** (Standard): Alle Gruppen werden angeboten.
   - **Alle Werkzeuge ohne Skriptwerkzeuge aktivieren**: Die Gruppe [Scripting](Scripting.md#scripting) mit ihren 7 Werkzeugen wird nicht registriert. Sie erscheint nicht in `listToolGroups`, und `activateToolGroups` meldet sie unter `not_found`.
   - **Nur Skriptwerkzeuge aktivieren**: Nur die Gruppe Scripting (zusätzlich zu Core) wird angeboten und sofort aktiviert.
+
 | Gruppe | Gruppen-ID | Seite | Standardmäßig aktiv | Risikostufe | Werkzeuge | Zusammenfassung |
 |---|---|---|---|---|---|---|
-| [Core](#core-gruppe) | `core` | [Allgemeines](#core-gruppe) | Immer | low | 3 | Werkzeuggruppen ermitteln und aktivieren und mehrere Werkzeugaufrufe als einen Rückgängig-Schritt ausführen. |
+| [Core](#core-gruppe) | `core` | [Common](#core-gruppe) | Immer | low | 3 | Werkzeuggruppen ermitteln und aktivieren und mehrere Werkzeugaufrufe als einen Rückgängig-Schritt ausführen. |
 | [Document](DocumentAccess.md#document) | `document` | [DocumentAccess](DocumentAccess.md) | Ja | low | 17 | Die aktive Zeichnung: Dokumentübersicht, Ebenen, Geschosse, Klassen, Einheiten, Ansicht und Dokumenteinstellungen. |
 | [Selection](DocumentAccess.md#selection) | `selection` | [DocumentAccess](DocumentAccess.md) | Ja | medium | 3 | Die aktuelle Auswahl auflisten und mehrere Objekte gesammelt verschieben, drehen, skalieren, duplizieren, gruppieren, löschen oder neu klassifizieren. |
-| [IFC](IFC.md#ifc) | `ifc` | [IFC](IFC.md) | Ja | low | 4 | IFC-Daten schreibgeschützt auslesen: IFC-Entität und Eigenschaftensätze von Objekten sowie die Definitionen der Eigenschaftensätze des Dokuments. |
-| [IFC Data Mapping](IFC.md#ifc-data-mapping) | `ifc-data-mapping` | [IFC](IFC.md) | Nein | low | 2 | Die IFC-Data-Manager-Zuordnungsdefinitionen des aktiven Dokuments auslesen. |
+| [IFC](IFC.md#ifc) | `ifc` | [IFC](IFC.md) | Ja | low | 4 | IFC-Daten schreibgeschützt auslesen: IFC-Objekt und Eigenschaftensets von Objekten sowie die Definitionen der Eigenschaftensets des Dokuments. |
+| [IFC Data Mapping](IFC.md#ifc-data-mapping) | `ifc-data-mapping` | [IFC](IFC.md) | Nein | low | 2 | Die IFC-Datenmanager-Zuordnungsdefinitionen des aktiven Dokuments auslesen. |
 | [Menus](MenuAccess.md#menus) | `menus` | [MenuAccess](MenuAccess.md) | Nein | high | 4 | Menübefehle finden, die Menüleiste auslesen, prüfen, ob ein Befehl jetzt ausgeführt werden kann, und ihn ausführen. |
 | [Draw2D](ObjectPrimitives.md#draw2d) | `draw2d` | [ObjectPrimitives](ObjectPrimitives.md) | Nein | low | 15 | 2D-Grundelemente erstellen, bearbeiten, messen und kombinieren sowie Textobjekte erstellen, auslesen und bearbeiten. |
-| [Objects](ObjectPrimitives.md#objects) | `objects` | [ObjectPrimitives](ObjectPrimitives.md) | Ja | medium | 12 | Beliebige Objekte finden, prüfen und bearbeiten: Attribute, Transformationen, Container, Plug-in-Parameter und Datensätze. |
+| [Objects](ObjectPrimitives.md#objects) | `objects` | [ObjectPrimitives](ObjectPrimitives.md) | Ja | medium | 12 | Beliebige Objekte finden, prüfen und bearbeiten: Attribute, Transformationen, Container, Parameter für Intelligente Objekte und Datensätze. |
 | [3D Modeling](Objects3D.md#3d-modeling) | `3d-modeling` | [Objects3D](Objects3D.md) | Nein | medium | 16 | Volumenkörper, 3D-Polygone, Netze, NURBS-Kurven und -Flächen sowie Flächenmodelle erstellen, auslesen und bearbeiten. |
 | [Annotation](ObjectsAnnotation.md#annotation) | `annotation` | [ObjectsAnnotation](ObjectsAnnotation.md) | Nein | medium | 8 | Datenstempel, Plankopfrahmen und die Plankopf-Projektdaten des Dokuments. |
 | [Dimensioning](ObjectsAnnotation.md#dimensioning) | `dimensioning` | [ObjectsAnnotation](ObjectsAnnotation.md) | Nein | medium | 8 | Lineare, Winkel-, Bogenlängen- und Radialbemaßungen sowie Zentrierungsmarkierungen. |
 | [Architecture](ObjectsArchitect.md#architecture) | `architecture` | [ObjectsArchitect](ObjectsArchitect.md) | Nein | medium | 9 | BIM-Bauteile: Wände, Boden/Decke, Dächer, Türen, Fenster, Stützen und Treppen. |
 | [ConnectCAD](ObjectsConnectCAD.md#connectcad) | `connectcad` | [ObjectsConnectCAD](ObjectsConnectCAD.md) | Nein | medium | 10 | ConnectCAD-Schaltplan-Geräte, Anschlüsse und Gerätetypen, erstellt anhand von JSON-Gerätebeschreibungen. |
-| [Landmark](ObjectsLandmark.md#landmark) | `landmark` | [ObjectsLandmark](ObjectsLandmark.md) | Nein | medium | 10 | Pflanzen, befestigte Flächen, Landschaftsflächen, Geländemodelle, Geländemodifikatoren, Höhenpunkte, Grundstücksgrenzen und Bestandsbäume. |
-| [Spotlight](ObjectsSpotlight.md#spotlight) | `spotlight` | [ObjectsSpotlight](ObjectsSpotlight.md) | Nein | medium | 5 | Spotlight-Beleuchtungsgeräte und die von ihnen verwendeten GDTF-Scheinwerfertypen. |
+| [Landmark](ObjectsLandmark.md#landmark) | `landmark` | [ObjectsLandmark](ObjectsLandmark.md) | Nein | medium | 10 | Pflanzen, Belag/Weg-Objekte, Flächenpflanzungen, Geländemodelle, Geländemodifikatoren, Höhenpunkte, Grundstücksgrenzen und Baumkataster. |
+| [Spotlight](ObjectsSpotlight.md#spotlight) | `spotlight` | [ObjectsSpotlight](ObjectsSpotlight.md) | Nein | medium | 5 | Spotlight-Scheinwerfer und die von ihnen verwendeten GDTF-Scheinwerfertypen. |
 | [Object Info](OIPAccess.md#object-info) | `object-info` | [OIPAccess](OIPAccess.md) | Nein | medium | 3 | Die Infopalette für die aktuelle Auswahl wie ein Benutzer auslesen und bedienen. |
-| [Resources](Resources.md#resources) | `resources` | [Resources](Resources.md) | Nein | medium | 11 | Ressourcen auflisten, importieren, erstellen, prüfen, bearbeiten und anwenden; Tabellenblätter auslesen und bearbeiten. |
+| [Zubehör](Resources.md#resources) | `resources` | [Zubehör](Resources.md) | Nein | medium | 11 | Zubehör auflisten, importieren, erstellen, prüfen, bearbeiten und anwenden; Tabellen auslesen und bearbeiten. |
 | [Scripting](Scripting.md#scripting) | `scripting` | [Scripting](Scripting.md) | Nein | high | 7 | Python-Skripte ausführen, Python-Skriptressourcen auslesen und speichern sowie das Python-Modul `api` nachschlagen. |
 | [InteractiveTools](ToolAccess.md#interactivetools) | `interactivetools` | [ToolAccess](ToolAccess.md) | Nein | high | 10 | Die interaktiven Vectorworks-Werkzeuge der Werkzeugpaletten wie ein Benutzer bedienen. |
 
@@ -96,7 +97,7 @@ Die Meta-Werkzeuge der Core-Gruppe sind immer verfügbar. Sie verwalten die Werk
 
 | Werkzeug | Auswirkung | Risiko | Zusammenfassung |
 |---|---|---|---|
-| [`listToolGroups`](#listtoolgroups) | Nur lesend | low | Alle Werkzeuggruppen, aktive und inaktive, mit ihrem Aktivierungsstatus und optional ihren Werkzeugen auflisten. |
+| [`listToolGroups`](#listtoolgroups) | Nur lesen | low | Alle Werkzeuggruppen, aktive und inaktive, mit ihrem Aktivierungsstatus und optional ihren Werkzeugen auflisten. |
 | [`activateToolGroups`](#activatetoolgroups) | Sitzungseinstellung | low | Werkzeuggruppen für den Rest der Sitzung aktivieren, damit ihre Werkzeuge in der Werkzeugliste erscheinen. |
 | [`runToolBatch`](#runtoolbatch) | Bearbeiten (Batch) | medium | Mehrere Werkzeugaufrufe als einen Rückgängig-Schritt ausführen – entweder alle oder keinen. |
 
@@ -104,7 +105,7 @@ Die Meta-Werkzeuge der Core-Gruppe sind immer verfügbar. Sie verwalten die Werk
 
 Alle Werkzeuggruppen, aktive und inaktive, mit ihrem Aktivierungsstatus und optional ihren Werkzeugen auflisten.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** nein
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** nein
 
 **Details**
 
@@ -248,9 +249,9 @@ Nur Werkzeuge aus aktiven Gruppen.
 }
 ```
 
-## Ein Tool aufrufen
+## Ein Werkzeug aufrufen
 
-Ein Tool wird mit der MCP-Anfrage `tools/call` aufgerufen: mit dem Tool-`name` und einem Objekt `arguments`. Nicht benötigte Argumente werden weggelassen. Jedes Tool liefert ein JSON-Objekt zurück.
+Ein Werkzeug wird mit der MCP-Anfrage `tools/call` aufgerufen: mit dem Werkzeug-`name` und einem Objekt `arguments`. Nicht benötigte Argumente werden weggelassen. Jedes Werkzeug liefert ein JSON-Objekt zurück.
 
 Zum Beispiel die Rechtecke der Zeichnung abrufen, jeweils zwei auf einmal:
 
@@ -288,7 +289,7 @@ Das Ergebnis mit Platzhaltern für die UUIDs:
 
 ## Ergebnisse und Fehler
 
-- Jedes Tool liefert ein JSON-Objekt zurück. Die Schlüssel des Objekts werden bei jedem Tool beschrieben.
+- Jedes Werkzeug liefert ein JSON-Objekt zurück. Die Schlüssel des Objekts werden bei jedem Werkzeug beschrieben.
 - Ein fehlgeschlagener Aufruf liefert ein Objekt mit `err`, einer Meldung, die den Fehler beschreibt. Zum Beispiel:
 
 ```json
@@ -331,10 +332,10 @@ Werkzeuge, die Objekte zurückgeben (Suchergebnisse, erstellte Objekte, Gruppenm
 | Schlüssel | Typ | Bedeutung |
 |---|---|---|
 | `uuid` | string | Die UUID des Objekts. |
-| `type` | integer | Der numerische Vectorworks-Objekttyp, zum Beispiel 2 für eine Linie, 3 für ein Rechteck und 86 für ein Plug-in-Objekt. |
+| `type` | integer | Der numerische Vectorworks-Objekttyp, zum Beispiel 2 für eine Linie, 3 für ein Rechteck und 86 für ein Intelligentes Objekt. |
 | `typeName` | string | Der Typname, nur für gängige Typen: Line, Rectangle, Oval, Polygon, Arc, FreehandPolygon, Text, Group, RoundedRectangle, Symbol, SymbolDefinition, Locus, Polyline, Extrude, Mesh und Layer. |
-| `parametricName` | string | Nur bei Plug-in-Objekten: der universelle Name des Plug-ins, zum Beispiel `Door`. |
-| `localizedParametricName` | string | Nur bei Plug-in-Objekten: der Name des Plug-ins in der Vectorworks-Sprache, sofern das Plug-in installiert ist. |
+| `parametricName` | string | Nur bei Intelligenten Objekten: der universelle Name des Intelligenten Objekts, zum Beispiel `Door`. |
+| `localizedParametricName` | string | Nur bei Intelligenten Objekten: der Name des Intelligenten Objekts in der Vectorworks-Sprache, sofern das Plug-in installiert ist. |
 | `name` | string | Der Objektname, sofern vorhanden. |
 
 Verwenden Sie in einem nachfolgenden Aufruf die `uuid` einer Referenz.
@@ -343,13 +344,13 @@ Verwenden Sie in einem nachfolgenden Aufruf die `uuid` einer Referenz.
 
 ### Punkte
 
-Ein 2D-Punkt ist ein Objekt `{ "x": 0, "y": 0 }` in Welteinheiten; auch die Array-Form `[x, y]` wird akzeptiert. Ein 3D-Punkt ergänzt `z`: `{ "x": 0, "y": 0, "z": 0 }`.
+Ein 2D-Punkt ist ein Objekt `{ "x": 0, "y": 0 }` in maßstabsunabhängigen Einheiten; auch die Array-Form `[x, y]` wird akzeptiert. Ein 3D-Punkt ergänzt `z`: `{ "x": 0, "y": 0, "z": 0 }`.
 
 3D-Werkzeuge verwenden Ebenenkoordinaten: `z` ist relativ zur Höhe der Konstruktionsebene. Wenn ein Werkzeug `bounds3D` meldet, sind dessen Z-Werte absolute Welthöhen.
 
 ### Rechtecke
 
-Ein Rechteck ist `{ "left": 0, "top": 1000, "right": 2000, "bottom": 0 }` in Welteinheiten, wobei `top` oberhalb von `bottom` liegt. Von Werkzeugen gemeldete Begrenzungen ergänzen `width`, `height` und `center` (einen Punkt):
+Ein Rechteck ist `{ "left": 0, "top": 1000, "right": 2000, "bottom": 0 }` in maßstabsunabhängigen Einheiten, wobei `top` oberhalb von `bottom` liegt. Von Werkzeugen gemeldete Begrenzungen ergänzen `width`, `height` und `center` (einen Punkt):
 
 ```json
 {
@@ -369,26 +370,26 @@ Eine Farbe ist `{ "r": 255, "g": 128, "b": 0 }` mit Kanälen von 0 bis 255; auch
 
 ## Einheiten und Winkel
 
-Sofern ein Tool nichts anderes angibt:
+Sofern ein Werkzeug nichts anderes angibt:
 
 | Wert | Einheit |
 |---|---|
-| Koordinaten, Längen, Entfernungen, Versätze | Welteinheiten: die Einheiten der Zeichnung. Mit `getUnits` auslesen; mit `convertUnits` umrechnen. |
+| Koordinaten, Längen, Entfernungen, Versätze | maßstabsunabhängige Einheiten: die Einheiten der Zeichnung. Mit `getUnits` auslesen; mit `convertUnits` umrechnen. |
 | Winkel, Drehungen | Radiant, gegen den Uhrzeigersinn positiv. |
 | Text | UTF-8-Zeichenfolgen. |
 | Farben | RGB, 0 bis 255 je Kanal (siehe [Farben](#farben)). |
 
-Die Ausnahmen sind in den Toolbeschreibungen aufgeführt. Die wichtigsten sind:
+Die Ausnahmen sind in den Werkzeugbeschreibungen aufgeführt. Die wichtigsten sind:
 
 | Wert | Einheit |
 |---|---|
 | Schriftgrößen | Punkt. |
-| Winkel der Linienabschlussmarkierung | Ganze Grad (siehe [Linienabschlussmarkierungen](Attributes.md#linienendmarkierungen)). |
-| Länge und Breite der Linienabschlussmarkierung | Seitendruck in Zoll. |
+| Winkel der Linienendzeichen | Ganze Grad (siehe [Linienendzeichen](Attributes.md#linienendzeichen)). |
+| Länge und Breite des Linienendzeichens | Seitendruck in Zoll. |
 | Winkel des Schlagschattens | Grad (siehe [Schlagschatten](Attributes.md#schlagschatten)). |
-| Versatz und Weichzeichnungsradius des Schlagschattens | Seitendruck in Zoll oder Welteinheiten, je nach Angabe unter `units`. |
+| Versatz und Weichzeichnungsradius des Schlagschattens | Seitendruck in Zoll oder maßstabsunabhängige Einheiten, je nach Angabe unter `units`. |
 | Dachneigungen | Grad. |
-| Als typisierte Werte ausgelesene Plug-in-Parameter | Längen in Welteinheiten, Winkel in Grad (siehe [Plug-in-Parameter](#plug-in-parameter)). |
+| Als typisierte Werte ausgelesene Parameter für Intelligente Objekte | Längen in maßstabsunabhängigen Einheiten, Winkel in Grad (siehe [Parameter für Intelligente Obekte](#plug-in-parameter)). |
 | Werte der Infopalette | In der Form, in der ein Benutzer sie eingibt, und in den Einheiten, die die Palette anzeigt. |
 
 ## Optionen zur Erstellung
@@ -428,9 +429,9 @@ die aktualisierte Ebene mit:
 
 Werkzeuge, die `applied` melden (27): [`editLayer`](DocumentAccess.md#editlayer), [`editStory`](DocumentAccess.md#editstory), [`editVertices`](ObjectPrimitives.md#editvertices), [`createText`](ObjectPrimitives.md#createtext), [`editText`](ObjectPrimitives.md#edittext), [`setObjectParameter`](ObjectPrimitives.md#setobjectparameter), [`createPluginObject`](ObjectPrimitives.md#createpluginobject), [`setAnnotationObject`](ObjectsAnnotation.md#setannotationobject), [`createWall`](ObjectsArchitect.md#createwall), [`createSlab`](ObjectsArchitect.md#createslab), [`createDoor`](ObjectsArchitect.md#createdoor), [`createWindow`](ObjectsArchitect.md#createwindow), [`createStair`](ObjectsArchitect.md#createstair), [`setArchitectureObject`](ObjectsArchitect.md#setarchitectureobject), [`setConnectCADSocket`](ObjectsConnectCAD.md#setconnectcadsocket), [`createPlant`](ObjectsLandmark.md#createplant), [`createHardscape`](ObjectsLandmark.md#createhardscape), [`createLandscapeArea`](ObjectsLandmark.md#createlandscapearea), [`createSiteModifier`](ObjectsLandmark.md#createsitemodifier), [`createPropertyLine`](ObjectsLandmark.md#createpropertyline), [`createSiteModel`](ObjectsLandmark.md#createsitemodel), [`createStake`](ObjectsLandmark.md#createstake), [`createExistingTree`](ObjectsLandmark.md#createexistingtree), [`setLandmarkObject`](ObjectsLandmark.md#setlandmarkobject), [`createLightingDevice`](ObjectsSpotlight.md#createlightingdevice), [`setLightingDevice`](ObjectsSpotlight.md#setlightingdevice), [`editWorksheet`](Resources.md#editworksheet).
 
-## Plug-in-Parameter
+## Parameter für Intelligente Objekte
 
-Plug-in-Objekte (Türen, Fenster, Pflanzen, Beleuchtungsgeräte, Datenstempel und viele weitere) speichern ihre Einstellungen in Parametern, die mit ihren universellen (nicht lokalisierten) Namen bezeichnet werden. Verwenden Sie [`getObjectInfo`](ObjectPrimitives.md#getobjectinfo), um zu sehen, um welches Plug-in es sich bei einem Objekt handelt (`parametricName`), und [`getPluginDefinition`](ObjectPrimitives.md#getplugindefinition), um die Parameter des Plug-ins auszulesen.
+Intelligente Objekte (Türen, Fenster, Pflanzen, Scheinwerfer, Datenstempel und viele weitere) speichern ihre Einstellungen in Parametern, die mit ihren universellen (nicht lokalisierten) Namen bezeichnet werden. Verwenden Sie [`getObjectInfo`](ObjectPrimitives.md#getobjectinfo), um zu sehen, um welches Intelligente Objekt es sich bei einem Objekt handelt (`parametricName`), und [`getPluginDefinition`](ObjectPrimitives.md#getplugindefinition), um die Parameter des Intelligenten Objekts auszulesen.
 
 ### Parameter auslesen
 
@@ -439,7 +440,7 @@ Plug-in-Objekte (Türen, Fenster, Pflanzen, Beleuchtungsgeräte, Datenstempel un
 
 | Parametertyp | JSON-Wert |
 |---|---|
-| Reelle Zahl, Maß, Koordinate, Winkel, Fläche, Volumen | number: Längen in Welteinheiten, Winkel in Grad |
+| Reelle Zahl, Maß, Koordinate, Winkel, Fläche, Volumen | number: Längen in maßstabsunabhängigen Einheiten, Winkel in Grad |
 | Ganzzahl, Popup-Menü für Maßnormen | integer |
 | Boolean | `true` oder `false` |
 | Jeder andere Typ (Text, Popup-Menü, ...) | string |
@@ -449,7 +450,7 @@ Plug-in-Objekte (Türen, Fenster, Pflanzen, Beleuchtungsgeräte, Datenstempel un
 - [`setObjectParameter`](ObjectPrimitives.md#setobjectparameter) schreibt einen Parameter (`name` und `value`; der Typ stammt aus der Parameterdefinition oder aus `type`: `real`/`number`, `int`/`integer`, `bool`/`boolean`, andernfalls Text) oder mit `params` mehrere auf einmal.
 - Ein `params`-Objekt `{ "ParamName": value }` schreibt Parameter anhand ihres universellen Namens in [`createPluginObject`](ObjectPrimitives.md#createpluginobject), [`createDataTag`](ObjectsAnnotation.md#createdatatag), [`createTitleBlock`](ObjectsAnnotation.md#createtitleblock), [`setAnnotationObject`](ObjectsAnnotation.md#setannotationobject), [`createLinearDimension`](ObjectsAnnotation.md#createlineardimension), [`createAngularDimension`](ObjectsAnnotation.md#createangulardimension), [`createArcLengthDimension`](ObjectsAnnotation.md#createarclengthdimension), [`createRadialDimension`](ObjectsAnnotation.md#createradialdimension), [`setDimension`](ObjectsAnnotation.md#setdimension), [`setArchitectureObject`](ObjectsArchitect.md#setarchitectureobject), [`setLandmarkObject`](ObjectsLandmark.md#setlandmarkobject), [`createLightingDevice`](ObjectsSpotlight.md#createlightingdevice), [`setLightingDevice`](ObjectsSpotlight.md#setlightingdevice).
 - [`setObjectParameter`](ObjectPrimitives.md#setobjectparameter) und [`createPluginObject`](ObjectPrimitives.md#createpluginobject) schreiben Werte auf dieselbe Weise: Numerische Parameter akzeptieren auch numerische Zeichenfolgen wie `"5"`. Ein Wert, der sich nicht in den Parametertyp umwandeln lässt, wird nicht geschrieben und mit `false` gemeldet; anschließend wird das Objekt neu generiert.
-- [`setArchitectureObject`](ObjectsArchitect.md#setarchitectureobject) nimmt reelle Zahlen in Welteinheiten entgegen, so wie [`getArchitectureObject`](ObjectsArchitect.md#getarchitectureobject) sie mit `params` ausliest. Ein ausgelesener Wert kann daher unverändert zurückgeschrieben werden.
+- [`setArchitectureObject`](ObjectsArchitect.md#setarchitectureobject) nimmt reelle Zahlen in maßstabsunabhängigen Einheiten entgegen, so wie [`getArchitectureObject`](ObjectsArchitect.md#getarchitectureobject) sie mit `params` ausliest. Ein ausgelesener Wert kann daher unverändert zurückgeschrieben werden.
 
 ## Seitennavigation
 
@@ -457,7 +458,7 @@ Werkzeuge, die lange Listen zurückgeben können, geben diese seitenweise zurüc
 
 | Argument | Typ | Bedeutung |
 |---|---|---|
-| `limit` | integer | Die maximale Anzahl der Elemente auf dieser Seite; mindestens 1. Der Standardwert hängt vom Tool ab (siehe unten). |
+| `limit` | integer | Die maximale Anzahl der Elemente auf dieser Seite; mindestens 1. Der Standardwert hängt vom Werkzeug ab (siehe unten). |
 | `offset` | integer | Die Anzahl der zu überspringenden Elemente; darf nicht negativ sein. Standardwert 0. |
 | `countOnly` | boolean | Nur die Anzahl und die Schlüssel für die Seitennavigation zurückgeben, ohne die Elemente. Standardwert false. |
 
@@ -472,7 +473,7 @@ und melden neben den Elementen dieselben Schlüssel für die Seitennavigation:
 | `truncated` | `true`, wenn weitere Elemente folgen. |
 | `nextOffset` | Der `offset` der nächsten Seite; nur vorhanden, wenn `truncated` den Wert true hat. |
 
-Um eine vollständige Liste auszulesen, rufen Sie das Tool erneut mit `offset` auf `nextOffset` auf, bis `truncated` den Wert false hat. Verwenden Sie `countOnly`, um zu zählen oder die Existenz zu prüfen.
+Um eine vollständige Liste auszulesen, rufen Sie das Werkzeug erneut mit `offset` auf `nextOffset` auf, bis `truncated` den Wert false hat. Verwenden Sie `countOnly`, um zu zählen oder die Existenz zu prüfen.
 
 **Werkzeuge mit Seitennavigation**
 
@@ -505,11 +506,11 @@ Einige Ergebnisse enthalten eine Liste, die mit eigenen Argumenten für die Seit
 
 ## Auswirkungen und Risikostufen
 
-Jedes Tool hat eine **Auswirkung**, die angibt, was es ändern darf, und eine **Risikostufe**, die beschreibt, mit welcher Vorsicht ein Client damit umgehen sollte. Beide Angaben werden bei jedem Tool angezeigt. Die Werkzeugliste meldet die Auswirkung über die standardmäßigen Tool-Annotationen `readOnlyHint` und `destructiveHint` an MCP-Clients. Eine höhere Risikostufe bedeutet, dass ein Aufruf mehr ändern kann oder schwerer rückgängig zu machen ist; der Server meldet sie im Feld `safetyLevel`.
+Jedes Werkzeug hat eine **Auswirkung**, die angibt, was es ändern darf, und eine **Risikostufe**, die beschreibt, mit welcher Vorsicht ein Client damit umgehen sollte. Beide Angaben werden bei jedem Werkzeug angezeigt. Die Werkzeugliste meldet die Auswirkung über die standardmäßigen Werkzeug-Annotationen `readOnlyHint` und `destructiveHint` an MCP-Clients. Eine höhere Risikostufe bedeutet, dass ein Aufruf mehr ändern kann oder schwerer rückgängig zu machen ist; der Server meldet sie im Feld `safetyLevel`.
 
 | Auswirkung | Bedeutung | Risikostufe | Annotationen | Rückgängig | In runToolBatch | Werkzeuge |
 |---|---|---|---|---|---|---|
-| Nur lesend | Liest die Zeichnung oder den Anwendungsstatus aus und ändert nichts. | low | `readOnlyHint`: true | keiner | zulässig | 58 |
+| Nur lesen | Liest die Zeichnung oder den Anwendungsstatus aus und ändert nichts. | low | `readOnlyHint`: true | keiner | zulässig | 58 |
 | Bearbeiten | Ändert die Zeichnung. Mit „Rückgängig“ wird die Änderung rückgängig gemacht. | low oder medium | `readOnlyHint`: false | ein Schritt „MCP: &lt;tool&gt;“ | ja | 86 |
 | Interaktiv | Bedient die Benutzeroberfläche wie ein Benutzer: Werkzeugpaletten oder Infopalette. | medium | `readOnlyHint`: false | Von Vectorworks wie eine Benutzereingabe aufgezeichnet | nein | 7 |
 | Interaktiv, destruktiv | Führt einen Menübefehl so aus, als hätte der Benutzer ihn ausgewählt. | high | `readOnlyHint`: false, `destructiveHint`: true | Vom Menübefehl aufgezeichnet | nein | 1 |
@@ -518,10 +519,10 @@ Jedes Tool hat eine **Auswirkung**, die angibt, was es ändern darf, und eine **
 **Risikostufen**
 
 - **low**: Auslesen, Sitzungsänderungen (zum Beispiel, welche Werkzeuggruppen aktiv sind) und einfache Bearbeitungen der Dokumenteinstellungen sowie von 2D-Grundelementen und Text ([Document](DocumentAccess.md#document), [IFC](IFC.md#ifc), [IFC Data Mapping](IFC.md#ifc-data-mapping), [Draw2D](ObjectPrimitives.md#draw2d)). „Bearbeiten > Rückgängig“ macht die Änderungen rückgängig.
-- **medium**: Bearbeitungen von Objekten, 3D-Geometrie, Anmerkungen und Branchenobjekten, Ressourcen und Tabellenblättern sowie die interaktiven Werkzeuge für Werkzeugpaletten und die Infopalette. „Bearbeiten > Rückgängig“ macht sie rückgängig.
+- **medium**: Bearbeitungen von Objekten, 3D-Geometrie, Anmerkungen und Branchenobjekten, Zubehör und Tabellen sowie die interaktiven Werkzeuge für Werkzeugpaletten und die Infopalette. „Bearbeiten > Rückgängig“ macht sie rückgängig.
 - **high**: Menübefehle und Skripte, die weitreichende Änderungen vornehmen können, die schwer vorhersehbar sind. Clients sollten vor jedem Aufruf den Benutzer fragen. Diese Werkzeuge können nicht innerhalb von [`runToolBatch`](#runtoolbatch) ausgeführt werden.
 
-Für jede Gruppe ist auf ihrer Seite eine Risikostufe angegeben. Ein Tool meldet seine eigene Stufe: Schreibgeschützte Werkzeuge sind immer low, interaktive Werkzeuge medium, Menübefehle und Skripte high und für die übrigen Bearbeitungswerkzeuge gilt die Stufe ihrer Gruppe, sofern das Tool nicht selbst eine festlegt.
+Für jede Gruppe ist auf ihrer Seite eine Risikostufe angegeben. Ein Werkzeug meldet seine eigene Stufe: Schreibgeschützte Werkzeuge sind immer low, interaktive Werkzeuge medium, Menübefehle und Skripte high und für die übrigen Bearbeitungswerkzeuge gilt die Stufe ihrer Gruppe, sofern das Werkzeug nicht selbst eine festlegt.
 
 **Werkzeuge mit besonderer Auswirkung**
 

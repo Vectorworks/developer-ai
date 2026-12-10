@@ -53,40 +53,40 @@ Untersuchen und verwalten Sie die aktive Vectorworks-Zeichnung selbst: Dokument�
 
 Aufbau einer Vectorworks-Zeichnung:
 
-- Ein Dokument ist eine Zeichnungsdatei. Alles befindet sich entweder auf einer Ebene (dem Zeichnungsinhalt) oder in der Ressourcenliste des Dokuments (wiederverwendbare Definitionen – siehe Gruppe Resources).
-- EBENEN sind die Container aller Geometrie. Eine KONSTRUKTIONSEBENE enthält Modellinhalte in realen Maßen: Ihre Koordinaten sind Welteinheiten, und ihr Maßstab (1:scale) bestimmt nur, wie groß die seitengestützten Grafiken, Texte und Linienstärken gedruckt werden. Eine LAYOUTEBENE ist eine druckbare Seite; sie enthält Ansichtsbereiche (beschnittene, maßstäbliche Ansichten von Konstruktionsebenen), Planköpfe und Seitenanmerkungen. Es ist immer genau eine Ebene aktiv, auf der neue Objekte erstellt werden.
+- Ein Dokument ist eine Zeichnungsdatei. Alles befindet sich entweder auf einer Ebene (dem Zeichnungsinhalt) oder in der Zubehörliste des Dokuments (wiederverwendbare Definitionen – siehe Gruppe Resources).
+- EBENEN sind die Container aller Geometrie. Eine KONSTRUKTIONSEBENE enthält Modellinhalte in realen Maßen: Ihre Koordinaten sind maßstabsunabhängige Einheiten, und ihr Maßstab (1:scale) bestimmt nur, wie groß die seitengestützten Grafiken, Texte und Linienstärken gedruckt werden. Eine LAYOUTEBENE ist eine druckbare Seite; sie enthält Ansichtsbereiche (beschnittene, maßstäbliche Ansichten von Konstruktionsebenen), Planköpfe und Seitenanmerkungen. Es ist immer genau eine Ebene aktiv, auf der neue Objekte erstellt werden.
 - GESCHOSSE sind die Stockwerke eines Gebäudes (BIM): Jedes hat eine Höhe und Ebenen, also benannte Höhen (Ebenentypen wie `OK-FB`) mit einem Versatz zur Geschosshöhe. Eine Ebene kann eine eigene Konstruktionsebene haben, deren Höhe dann der Ebene folgt; Wände verknüpfen ihre obere und untere Begrenzung mit Ebenen. Reihenfolge des BIM-Arbeitsablaufs: Geschosse (getStories, createStory, editStory) → Stile (Gruppe Resources) → Bauteile (Gruppe Architecture) auf den Geschossebenen.
-- KLASSEN sind benannte, gespeicherte Attributsätze (Stift, Füllung, Linienstärke, Deckkraft, Marker, Schlagschatten, Textur, Textstil), die ebenenübergreifend gelten. Jedes Objekt gehört genau einer Klasse an. Ein Attributsatz „nach Klasse“ folgt auf einem Objekt seiner Klasse; daher wirken sich Änderungen am Klassenstil auf jedes Objekt aus, das diesen übernimmt. Klassen steuern auch die Sichtbarkeit: Ein Objekt wird nur angezeigt, wenn sowohl seine Ebene als auch seine Klasse sichtbar ist. Die Klasse `None` ist immer vorhanden.
-- OBJEKTE sind die Geometrie: 2D-Grundformen, parametrische Plug-in-Objekte (Wände, Türen, Pflanzen, Datenstempel, ...), Gruppen, Symbolinstanzen und Ansichtsbereiche. Jedes Objekt hat eine stabile uuid, eine Klasse, grafische Attribute und – bei Plug-in-Objekten – einen Parameterdatensatz. Container (Gruppen, Symboldefinitionen, Ansichtsbereichsanmerkungen) enthalten verschachtelte Objekte; neue Objekte werden in dem Container erstellt, der gerade bearbeitet wird. getDocumentInfo gibt diesen als `container` an.
-- RESSOURCEN sind die wiederverwendbaren Definitionen im Dokument: Symboldefinitionen, Schraffuren, Farbverläufe, Kacheln, Bildfüllungen, Linientypen, Texturen, Datensatzformate, Tabellen, Textstile und Objektstile (Plug-in-Stile). Objekte verweisen auf sie; ein Plug-in-Objekt, das von einem Objektstil gesteuert wird, übernimmt daraus seine Parameter.
-- KOORDINATEN sind Welteinheiten (die interne Längeneinheit der API); in der Benutzeroberfläche werden sie in die Dokumenteinheiten umgerechnet (verwenden Sie convertUnits). Der BENUTZERNULLPUNKT ist der Weltpunkt, den der Benutzer als (0,0) sieht. Winkel werden im Bogenmaß gegen den Uhrzeigersinn ab der X-Achse angegeben.
+- KLASSEN sind benannte, gespeicherte Attributsätze (Stift, Füllung, Linienstärke, Deckkraft, Linienendzeichen, Schlagschatten, Textur, Textstil), die ebenenübergreifend gelten. Jedes Objekt gehört genau einer Klasse an. Ein Attributsatz „nach Klasse“ folgt auf einem Objekt seiner Klasse; daher wirken sich Änderungen am Klassenstil auf jedes Objekt aus, das diesen übernimmt. Klassen steuern auch die Sichtbarkeit: Ein Objekt wird nur angezeigt, wenn sowohl seine Ebene als auch seine Klasse sichtbar ist. Die Klasse `None` ist immer vorhanden.
+- OBJEKTE sind die Geometrie: 2D-Grundformen, parametrische Intelligente Objekte (Wände, Türen, Pflanzen, Datenstempel, ...), Gruppen, Symbolinstanzen und Ansichtsbereiche. Jedes Objekt hat eine stabile UUID, eine Klasse, grafische Attribute und – bei Intelligenten Objekten – einen Parameterdatensatz. Container (Gruppen, Symboldefinitionen, Ansichtsbereichsergänzungen) enthalten verschachtelte Objekte; neue Objekte werden in dem Container erstellt, der gerade bearbeitet wird. getDocumentInfo gibt diesen als `container` an.
+- ZUBEHÖR sind die wiederverwendbaren Definitionen im Dokument: Symboldefinitionen, Schraffuren, Farbverläufe, Kacheln, Bildfüllungen, Linientypen, Texturen, Datenbanken, Tabellen, Textstile und Objektstile (Stile für Intelligente Objekte). Objekte verweisen auf sie; ein Intelligentes Objekt, das von einem Objektstil gesteuert wird, übernimmt daraus seine Parameter.
+- KOORDINATEN sind maßstabsunabhängige Einheiten (die interne Längeneinheit der API); in der Benutzeroberfläche werden sie in die Dokumenteinheiten umgerechnet (verwenden Sie convertUnits). Der BENUTZERNULLPUNKT ist der Weltpunkt, den der Benutzer als (0,0) sieht. Winkel werden im Bogenmaß gegen den Uhrzeigersinn ab der X-Achse angegeben.
 - RÜCKGÄNGIG: Jeder Aufruf, der die Zeichnung ändert, ist EIN Rückgängig-Schritt „MCP: &lt;tool&gt;“, den der Benutzer rückgängig machen kann (Vectorworks zeigt den Namen nach Bearbeiten &gt; Rückgängig in der Statusmeldung an). Ein fehlgeschlagener Aufruf ändert nichts (`rolledBack` im Ergebnis). Um eine Aufgabe auf Benutzerebene mit einem Rückgängig-Schritt auszuführen, erledigen Sie sie in einem einzigen runPythonScript-Aufruf (Gruppe Scripting).
 
 | Werkzeug | Auswirkung | Risiko | Zusammenfassung |
 |---|---|---|---|
-| [`getDocumentInfo`](#getdocumentinfo) | Nur lesend | low | Gibt eine Übersicht des aktiven Dokuments zurück: Datei, Anzahlen, Seitengrenzen, Ansichtsmitte und Benutzernullpunkt. |
-| [`getLayers`](#getlayers) | Nur lesend | low | Listet die Ebenen mit Typ, Sichtbarkeit, Maßstab, Höhe, Objektanzahl und Begrenzungen auf. |
+| [`getDocumentInfo`](#getdocumentinfo) | Nur lesen | low | Gibt eine Übersicht des aktiven Dokuments zurück: Datei, Anzahlen, Seitengrenzen, Ansichtsmitte und Benutzernullpunkt. |
+| [`getLayers`](#getlayers) | Nur lesen | low | Listet die Ebenen mit Typ, Sichtbarkeit, Maßstab, Höhe, Objektanzahl und Begrenzungen auf. |
 | [`createLayer`](#createlayer) | Bearbeiten | low | Erstellt eine Konstruktionsebene oder Layoutebene. |
 | [`editLayer`](#editlayer) | Bearbeiten | low | Ändert Eigenschaften einer Ebene: Name, Sichtbarkeit, Maßstab, Höhe, Dicke und mehr. |
-| [`getStories`](#getstories) | Nur lesend | low | Listet die Geschosse mit ihren Ebenen auf, beginnend mit dem untersten. |
+| [`getStories`](#getstories) | Nur lesen | low | Listet die Geschosse mit ihren Ebenen auf, beginnend mit dem untersten. |
 | [`createStory`](#createstory) | Bearbeiten | low | Erstellt ein oder mehrere Geschosse mit ihren Ebenen. |
 | [`editStory`](#editstory) | Bearbeiten | low | Ändert ein Geschoss, die Ebenentypen des Dokuments oder dessen Standard-Geschossebenen. |
-| [`getClasses`](#getclasses) | Nur lesend | low | Listet die Klassen des Dokuments auf und benennt die speziellen Klassen. |
+| [`getClasses`](#getclasses) | Nur lesen | low | Listet die Klassen des Dokuments auf und benennt die speziellen Klassen. |
 | [`createClass`](#createclass) | Bearbeiten | low | Erstellt eine Klasse oder gibt die vorhandene Klasse mit diesem Namen zurück. |
-| [`editClass`](#editclass) | Bearbeiten | low | Ändert eine Klasse: Beschreibung, Sichtbarkeit, Stift, Füllung, Marker, Schlagschatten und mehr. |
+| [`editClass`](#editclass) | Bearbeiten | low | Ändert eine Klasse: Beschreibung, Sichtbarkeit, Stift, Füllung, Endzeichen, Schlagschatten und mehr. |
 | [`setActiveContext`](#setactivecontext) | Bearbeiten | low | Legt die aktive Ebene und Klasse sowie die Anzeige der übrigen Ebenen und Klassen fest. |
-| [`getUnits`](#getunits) | Nur lesend | low | Gibt die Einstellungen der primären und sekundären Einheiten des Dokuments zurück. |
+| [`getUnits`](#getunits) | Nur lesen | low | Gibt die Einstellungen der primären und sekundären Einheiten des Dokuments zurück. |
 | [`setUnits`](#setunits) | Bearbeiten | low | Ändert die Einstellungen der primären oder sekundären Einheiten des Dokuments. |
-| [`convertUnits`](#convertunits) | Nur lesend | low | Rechnet Längen zwischen Welteinheiten und Dokumenteinheiten um. |
+| [`convertUnits`](#convertunits) | Nur lesen | low | Rechnet Längen zwischen maßstabsunabhängigen Einheiten und Dokumenteinheiten um. |
 | [`setView`](#setview) | Bearbeiten | low | Verschiebt die Ansicht, legt den Zoom fest, verschiebt den Benutzernullpunkt oder zeichnet die Seite neu. |
-| [`getPreferences`](#getpreferences) | Nur lesend | low | Liest eine Kategorie der Dokumenteinstellungen aus. |
+| [`getPreferences`](#getpreferences) | Nur lesen | low | Liest eine Kategorie der Dokumenteinstellungen aus. |
 | [`setPreferences`](#setpreferences) | Bearbeiten | low | Schreibt Dokumenteinstellungen einer Kategorie. |
 
 ### getDocumentInfo
 
 Gibt eine Übersicht des aktiven Dokuments zurück: Datei, Anzahlen, Seitengrenzen, Ansichtsmitte und Benutzernullpunkt.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
@@ -105,8 +105,8 @@ Dieses Werkzeug benötigt keine Parameter.
 | `isOpen` | Immer `true`. |
 | `fileName`, `filePath` | Dateiname mit Erweiterung und vollständiger nativer Pfad. Bei einer nicht gespeicherten Zeichnung ist `fileName` der Dokumentname und `filePath` `null`. |
 | `selectionCount`, `layerCount`, `classCount` | Ausgewählte Objekte auf allen Ebenen, Ebenen und Klassen (einschließlich Klassen referenzierter Dateien). |
-| `pageBounds` | Seitengrenzen als [Rechteck](Common.md#rechtecke) in Welteinheiten. |
-| `viewCenter`, `userOrigin` | Ansichtsmitte und Benutzernullpunkt als [Punkte](Common.md#punkte) in Welteinheiten. |
+| `pageBounds` | Seitengrenzen als [Rechteck](Common.md#rechtecke) in maßstabsunabhängigen Einheiten. |
+| `viewCenter`, `userOrigin` | Ansichtsmitte und Benutzernullpunkt als [Punkte](Common.md#punkte) in maßstabsunabhängigen Einheiten. |
 | `activeLayer`, `activeLayerKind`, `activeLayerScale` | Name, Typ (als `kind` in [`getLayers`](#getlayers)) und Maßstab (1:scale) der aktiven Ebene. |
 | `activeClass` | Name der aktiven Klasse. |
 | `primaryUnits`, `unitsPerInch` | Name der primären Einheiten und ihre Einheiten pro Zoll. |
@@ -120,11 +120,11 @@ Dieses Werkzeug benötigt keine Parameter.
 
 Listet die Ebenen mit Typ, Sichtbarkeit, Maßstab, Höhe, Objektanzahl und Begrenzungen auf.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
-Listet die Ebenen der Zeichnung mit Name, Typ (design, sheet oder guestDesign bei einer aus einer anderen Datei referenzierten Konstruktionsebene), Sichtbarkeit, Maßstab (1:scale), Höhe, Dicke, Layoutebenenbeschreibung, DPI, Render-Modus, Projektion, Objektanzahl, Begrenzungen und Angabe, ob die jeweilige Ebene aktiv ist. Für eine Konstruktionsebene in einem Geschoss werden außerdem `story` (Geschossname) und `levelType` (ihre Ebene im Geschoss; eine Ebene kann auch ohne Geschoss einen Ebenentyp haben) angegeben.
+Listet die Ebenen der Zeichnung mit Name, Typ (design, sheet oder guestDesign bei einer aus einer anderen Datei referenzierten Konstruktionsebene), Sichtbarkeit, Maßstab (1:scale), Höhe, Dicke, Layoutebenenbeschreibung, DPI, Darstellungsart, Projektion, Objektanzahl, Begrenzungen und Angabe, ob die jeweilige Ebene aktiv ist. Für eine Konstruktionsebene in einem Geschoss werden außerdem `story` (Geschossname) und `levelType` (ihre Ebene im Geschoss; eine Ebene kann auch ohne Geschoss einen Ebenentyp haben) angegeben.
 
 Objektanzahl und Begrenzungen beziehen sich auf die obersten Zeichnungsobjekte jeder Ebene (nicht auf interne Einträge, die Vectorworks für gelöschte Objekte beibehält) und durchsuchen alle Objekte, was bei großen Zeichnungen langsam ist; schränken Sie den Aufruf nach Möglichkeit ein. `activeOnly` gibt nur die aktive Ebene zurück. `visibleOnly` lässt unsichtbare Ebenen aus (ausgegraute Ebenen bleiben enthalten). `traverse` "allObjects" (Standard) zählt alle Objekte; "visibleObjects" zählt nur Objekte, die Vectorworks aktuell zeichnet (sichtbare Ebene und sichtbare Klasse). Eine unsichtbare Ebene hat dann objectCount 0 und keine Begrenzungen.
 
@@ -154,7 +154,7 @@ Erstellt eine Konstruktionsebene oder Layoutebene.
 
 **Details**
 
-Erstellt eine Ebene und gibt sie so zurück, wie getLayers sie auflistet. `type` "design" (Standard) erstellt eine Konstruktionsebene mit Weltkoordinaten, `scale` (1:scale, Standard 1), `elevation` und `thickness` (Wandhöhe der Ebene), beide in Welteinheiten; "sheet" erstellt eine druckbare Layoutebene, für die diese Argumente sowie `story`/`levelType` unzulässig sind. `story` (ein Geschossname) zusammen mit `levelType` macht die neue Konstruktionsebene zur Konstruktionsebene dieses Ebenentyps im Geschoss: Eine vorhandene Konstruktionsebene ohne Ebenentyp wird dem Geschoss auf Höhe der Ebene zugeordnet; eine fehlende Ebene wird mit dem Versatz der ersten Standard-Geschossebene dieses Typs (oder 0) hinzugefügt.
+Erstellt eine Ebene und gibt sie so zurück, wie getLayers sie auflistet. `type` "design" (Standard) erstellt eine Konstruktionsebene mit Weltkoordinaten, `scale` (1:scale, Standard 1), `elevation` und `thickness` (Wandhöhe der Ebene), beide in maßstabsunabhängigen Einheiten; "sheet" erstellt eine druckbare Layoutebene, für die diese Argumente sowie `story`/`levelType` unzulässig sind. `story` (ein Geschossname) zusammen mit `levelType` macht die neue Konstruktionsebene zur Konstruktionsebene dieses Ebenentyps im Geschoss: Eine vorhandene Konstruktionsebene ohne Ebenentyp wird dem Geschoss auf Höhe der Ebene zugeordnet; eine fehlende Ebene wird mit dem Versatz der ersten Standard-Geschossebene dieses Typs (oder 0) hinzugefügt.
 
 Die Höhe einer Konstruktionsebene in einem Geschoss folgt ihrer Ebene; deshalb ist `elevation` zusammen mit `story` unzulässig. Um eine Ebene mit einer neuen Konstruktionsebene bei einem bestimmten Versatz hinzuzufügen, verwenden Sie editStory `addLevels`. `levelType` ohne `story` weist der Ebene außerhalb von Geschossen einen Ebenentyp zu. Die aktive Ebene ändert sich nur bei `activate` true (neue Objekte werden auf der aktiven Ebene erstellt).
 
@@ -167,7 +167,7 @@ Ein unzulässiges Argument führt zum Fehlschlagen des Aufrufs, sodass keine Ebe
 | `name` | string | Ja | Name der neuen Ebene. Existiert bereits eine Ebene mit diesem Namen, vergibt Vectorworks den nächsten freien Namen (`<name>-2`, …); lesen Sie den tatsächlich vergebenen Namen aus `name` im Ergebnis aus. |
 | `type` | string |  | Einer von: `design`, `sheet`. |
 | `scale` | number |  | 1:scale, Standard 1. |
-| `elevation` | number |  | Höhe in Welteinheiten. |
+| `elevation` | number |  | Höhe in maßstabsunabhängigen Einheiten. |
 | `thickness` | number |  | Wandhöhe der Ebene. |
 | `story` | string |  | Ein Geschossname. |
 | `levelType` | string |  | Mit `story` die Geschossebene, die die neue Ebene übernimmt. Ohne `story` ein Ebenentyp außerhalb von Geschossen. 1 bis 63 Zeichen. |
@@ -188,7 +188,7 @@ Ein unzulässiges Argument führt zum Fehlschlagen des Aufrufs, sodass keine Ebe
 
 **Details**
 
-Ändert Eigenschaften der Ebene mit dem Namen `name` (bei Auslassung die aktive Ebene): Umbenennen mit `newName`, Festlegen von `visibility` (visible|grayed|invisible), `scale` (Konstruktionsebenen, 1:scale), `elevation` und `thickness` in Welteinheiten, `description` (Plankopf) und `dpi` für Layoutebenen oder Aktivieren mit `activate` (andernfalls bleibt die aktive Ebene unverändert).
+Ändert Eigenschaften der Ebene mit dem Namen `name` (bei Auslassung die aktive Ebene): Umbenennen mit `newName`, Festlegen von `visibility` (visible|grayed|invisible), `scale` (Konstruktionsebenen, 1:scale), `elevation` und `thickness` in maßstabsunabhängigen Einheiten, `description` (Plankopf) und `dpi` für Layoutebenen oder Aktivieren mit `activate` (andernfalls bleibt die aktive Ebene unverändert).
 
 **Konstruktionsebenen:** `story` (ein Geschossname) macht die Ebene zur Konstruktionsebene des Ebenentyps `levelType` (Standard: ihr eigener Ebenentyp) dieses Geschosses und verschiebt sie auf die Höhe der Ebene; `story` "" löst sie aus ihrem Geschoss (ihre Höhe bleibt erhalten und sie verliert ihren Ebenentyp, sofern `levelType` keinen festlegt); `levelType` allein verschiebt eine Konstruktionsebene in einem Geschoss auf diese Ebene des Geschosses ("" löscht den Ebenentyp). Eine Ebene hat eine Konstruktionsebene. Die Höhe einer Konstruktionsebene in einem Geschoss folgt ihrer Ebene, daher wird `elevation` dafür abgelehnt: Ändern Sie den Ebenenversatz mit editStory `setLevels`. Die Geschossargumente werden zuerst angewendet; wenn sie abgelehnt werden, schlägt der Aufruf fehl und ändert nichts. Gibt die aktualisierte Ebene mit `applied` zurück.
 
@@ -200,8 +200,8 @@ Ein unzulässiges Argument führt zum Fehlschlagen des Aufrufs, sodass keine Ebe
 | `newName` | string |  | Der neue Name. |
 | `visibility` | string |  | Einer von: `visible`, `grayed`, `invisible`. |
 | `scale` | number |  | Konstruktionsebenen, 1:scale. |
-| `elevation` | number |  | Höhe in Welteinheiten. |
-| `thickness` | number |  | Dicke in Welteinheiten. |
+| `elevation` | number |  | Höhe in maßstabsunabhängigen Einheiten. |
+| `thickness` | number |  | Dicke in maßstabsunabhängigen Einheiten. |
 | `description` | string |  | Der Plankopf. |
 | `dpi` | integer |  | Auflösung einer Layoutebene. |
 | `story` | string |  | Ein Geschossname. |
@@ -219,13 +219,13 @@ Ein unzulässiges Argument führt zum Fehlschlagen des Aufrufs, sodass keine Ebe
 
 Listet die Geschosse mit ihren Ebenen auf, beginnend mit dem untersten.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
-Listet die Geschosse der Zeichnung (die Stockwerke eines Gebäudes) nach Höhe sortiert auf, beginnend mit dem untersten. Jedes Geschoss enthält Name, uuid, Index (seine Position in dieser Reihenfolge, beginnend bei 1), affix (Präfix oder Suffix der Namen der Ebenen, die Vectorworks für das Geschoss aus Standard-Geschossebenen erzeugt), isPrefix (wird von Vectorworks anhand der Ebenennamen abgeleitet: true, wenn keine Ebene eine Konstruktionsebene hat), Höhe, storyAbove/storyBelow (Namen; null am obersten/untersten Geschoss) sowie Ebenen, nach Versatz sortiert: { levelType, offset (relativ zur Geschosshöhe), elevation (Geschosshöhe + Versatz), layerName (die Konstruktionsebene der Ebene; null, wenn keine vorhanden), layerUuid }.
+Listet die Geschosse der Zeichnung (die Stockwerke eines Gebäudes) nach Höhe sortiert auf, beginnend mit dem untersten. Jedes Geschoss enthält name, uuid, index (seine Position in dieser Reihenfolge, beginnend bei 1), affix (Präfix oder Suffix der Namen der Ebenen, die Vectorworks für das Geschoss aus Standard-Geschossebenen erzeugt), isPrefix (wird von Vectorworks anhand der Ebenennamen abgeleitet: true, wenn keine Ebene eine Konstruktionsebene hat), elevation, storyAbove/storyBelow (Namen; null am obersten/untersten Geschoss) sowie Ebenen, nach Versatz sortiert: { levelType, offset (relativ zur Geschosshöhe), elevation (Geschosshöhe + Versatz), layerName (die Konstruktionsebene der Ebene; null, wenn keine vorhanden), layerUuid }.
 
-`includeLevelTypes` fügt die Ebenentypen des Dokuments hinzu (Dialog Organisation &gt; Geschosse &gt; Ebenentypen); `includeDefaultLevels` fügt die Standard-Geschossebenen hinzu { index, levelType, offset, layerName (ohne Präfix oder Suffix), scale, wallHeight }, also die Vorlagen für Geschossebenen. Längen sind Welteinheiten. Geschosse werden in createStory und editStory über ihren Namen angesprochen.
+`includeLevelTypes` fügt die Ebenentypen des Dokuments hinzu (Dialog Organisation &gt; Geschosse &gt; Ebenentypen); `includeDefaultLevels` fügt die Standard-Geschossebenen hinzu { index, levelType, offset, layerName (ohne Präfix oder Suffix), scale, wallHeight }, also die Vorlagen für Geschossebenen. Längen sind maßstabsunabhängige Einheiten. Geschosse werden in createStory und editStory über ihren Namen angesprochen.
 
 **Parameter**
 
@@ -252,7 +252,7 @@ Erstellt ein oder mehrere Geschosse mit ihren Ebenen.
 
 **Details**
 
-Erstellt ein Geschoss (`name`, `elevation` auf oberster Ebene, optional `affix`, `isPrefix`, `levels`) oder mehrere in einem Aufruf (`stories`: ein Array solcher Objekte). Höhen und Versätze sind Welteinheiten. Jedes Geschoss benötigt eine eigene Höhe und ein eigenes Präfix oder Suffix (Groß-/Kleinschreibung wird ignoriert; Standard: der Geschossname). `levels` fügt Ebenen hinzu: { levelType, offset (relativ zur Geschosshöhe), layerName, createLayer, scale }.
+Erstellt ein Geschoss (`name`, `elevation` auf oberster Ebene, optional `affix`, `isPrefix`, `levels`) oder mehrere in einem Aufruf (`stories`: ein Array solcher Objekte). Höhen und Versätze sind maßstabsunabhängige Einheiten. Jedes Geschoss benötigt eine eigene Höhe und ein eigenes Präfix oder Suffix (Groß-/Kleinschreibung wird ignoriert; Standard: der Geschossname). `levels` fügt Ebenen hinzu: { levelType, offset (relativ zur Geschosshöhe), layerName, createLayer, scale }.
 
 `layerName` bezeichnet die Konstruktionsebene der Ebene: Eine vorhandene Konstruktionsebene ohne Ebenentyp wird bei der Ebenenhöhe dem Geschoss zugeordnet; eine noch nicht vorhandene Ebene wird erstellt (außer `createLayer` ist false) und erhält `scale` (1:scale; Standard: Maßstab der aktiven Ebene). Ohne `layerName` hat die Ebene keine Konstruktionsebene. Ein Ebenentyp, den das Dokument noch nicht hat, wird seinen Ebenentypen hinzugefügt.
 
@@ -265,23 +265,23 @@ Der Aufruf ist ein Rückgängig-Schritt.
 | Parameter | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `name` | string |  | Geschossname: 1 bis 63 Zeichen; darf von keinem anderen Objekt verwendet werden. |
-| `elevation` | number |  | Höhe in Welteinheiten. |
+| `elevation` | number |  | Höhe in maßstabsunabhängigen Einheiten. |
 | `affix` | string |  | Groß-/Kleinschreibung wird ignoriert; Standard: der Geschossname. |
 | `isPrefix` | boolean |  | `true`, wenn `affix` den Ebenennamen des Geschosses vorangestellt wird. Standard: `false` (Affix als Suffix). |
 | `levels` | array of object |  | Die Ebenen, die dem Geschoss hinzugefügt werden. |
 | `levels[].levelType` | string | Ja | 1 bis 63 Zeichen. Ein Typ, den das Dokument noch nicht enthält, wird seiner Liste der Ebenentypen hinzugefügt. |
-| `levels[].offset` | number | Ja | Relativ zur Geschosshöhe, in Welteinheiten. |
+| `levels[].offset` | number | Ja | Relativ zur Geschosshöhe, in maßstabsunabhängigen Einheiten. |
 | `levels[].layerName` | string |  | Die Konstruktionsebene dieser Geschossebene. Ohne Angabe hat die Geschossebene keine Ebene. |
 | `levels[].createLayer` | boolean |  | Die Ebene erstellen, wenn das Dokument keine Ebene mit diesem Namen enthält. Standard: `true`. |
 | `levels[].scale` | number |  | Maßstab einer erstellten Ebene (1:scale). Standardwert (oder `0`): Maßstab der aktiven Ebene. |
 | `stories` | array of object |  | Mehrere Geschosse; jedes mit den Argumenten eines einzelnen Geschosses. |
 | `stories[].name` | string | Ja | Geschossname: 1 bis 63 Zeichen; darf von keinem anderen Objekt verwendet werden. |
-| `stories[].elevation` | number | Ja | Höhe in Welteinheiten. |
+| `stories[].elevation` | number | Ja | Höhe in maßstabsunabhängigen Einheiten. |
 | `stories[].affix` | string |  | Beim Vergleich wird die Groß-/Kleinschreibung ignoriert; Standardwert ist der Geschossname. |
 | `stories[].isPrefix` | boolean |  | `true`, wenn `affix` den Ebenennamen des Geschosses vorangestellt wird. Standard: `false` (Affix als Suffix). |
 | `stories[].levels` | array of object |  | Die Ebenen, die dem Geschoss hinzugefügt werden. |
 | `stories[].levels[].levelType` | string | Ja | 1 bis 63 Zeichen. Ein Typ, den das Dokument noch nicht enthält, wird seiner Liste der Ebenentypen hinzugefügt. |
-| `stories[].levels[].offset` | number | Ja | Relativ zur Geschosshöhe, in Welteinheiten. |
+| `stories[].levels[].offset` | number | Ja | Relativ zur Geschosshöhe, in maßstabsunabhängigen Einheiten. |
 | `stories[].levels[].layerName` | string |  | Die Konstruktionsebene dieser Geschossebene. Ohne Angabe hat die Geschossebene keine Ebene. |
 | `stories[].levels[].createLayer` | boolean |  | Die Ebene erstellen, wenn das Dokument keine Ebene mit diesem Namen enthält. Standard: `true`. |
 | `stories[].levels[].scale` | number |  | Maßstab einer erstellten Ebene (1:scale). Standardwert (oder `0`): Maßstab der aktiven Ebene. |
@@ -305,7 +305,7 @@ Der Aufruf ist ein Rückgängig-Schritt.
 
 **Details**
 
-Ändert das Geschoss `name`, die Ebenentypen des Dokuments oder dessen Standard-Geschossebenen. Alle Änderungen eines Aufrufs werden vor der Ausführung geprüft und bilden einen Rückgängig-Schritt; eine Ablehnung lässt den gesamten Aufruf fehlschlagen, sodass nichts geändert wird (`rolledBack`). Längen sind Welteinheiten. Änderungen am Geschoss werden in dieser Reihenfolge angewendet: `affix`; `elevation` mit `mode` single (Standard: nur dieses Geschoss), currentAndAbove, currentAndBelow oder all (alle verschobenen Geschosse werden um denselben Abstand versetzt, und zwei Geschosse können nicht dieselbe Höhe haben) – die Konstruktionsebenen der verschobenen Geschosse und die an ihre Ebenen gebundenen Objekte werden mitverschoben; `removeLevels` [{ levelType, deleteLayer }] (die Konstruktionsebene der Ebene bleibt eine Konstruktionsebene ohne Geschoss und Ebenentyp, sofern `deleteLayer` sie nicht löscht; das wird für eine Ebene mit Objekten abgelehnt); `setLevels` [{ levelType, offset }] verschiebt Ebenen zusammen mit ihren Konstruktionsebenen; `addLevels` wie `levels` in createStory; und nach den anderen Änderungen des Aufrufs `newName` (wird auch in den IFC-Daten umbenannt).
+Ändert den `name` des Geschosses, die Ebenentypen des Dokuments oder dessen Standard-Geschossebenen. Alle Änderungen eines Aufrufs werden vor der Ausführung geprüft und bilden einen Rückgängig-Schritt; eine Ablehnung lässt den gesamten Aufruf fehlschlagen, sodass nichts geändert wird (`rolledBack`). Längen sind maßstabsunabhängige Einheiten. Änderungen am Geschoss werden in dieser Reihenfolge angewendet: `affix`; `elevation` mit `mode` single (Standard: nur dieses Geschoss), currentAndAbove, currentAndBelow oder all (alle verschobenen Geschosse werden um denselben Abstand versetzt, und zwei Geschosse können nicht dieselbe Höhe haben) – die Konstruktionsebenen der verschobenen Geschosse und die an ihre Ebenen gebundenen Objekte werden mitverschoben; `removeLevels` [{ levelType, deleteLayer }] (die Konstruktionsebene der Ebene bleibt eine Konstruktionsebene ohne Geschoss und Ebenentyp, sofern `deleteLayer` sie nicht löscht; das wird für eine Ebene mit Objekten abgelehnt); `setLevels` [{ levelType, offset }] verschiebt Ebenen zusammen mit ihren Konstruktionsebenen; `addLevels` wie `levels` in createStory; und nach den anderen Änderungen des Aufrufs `newName` (wird auch in den IFC-Daten umbenannt).
 
 `delete` true löscht das Geschoss in einem eigenen Aufruf: Seine Konstruktionsebenen mit ihren Objekten bleiben als Ebenen ohne Geschoss und Ebenentyp erhalten, sofern `deleteLayers` sie nicht löscht; das wird abgelehnt, wenn nicht alle leer sind. Ohne `name`: `levelTypes` { add: [names], rename: [{ from, to }], delete: [names] } – ein Ebenentyp einer Geschossebene kann nicht gelöscht werden (Konstruktionsebenen und Standard-Geschossebenen verlieren einen gelöschten Typ), und Rückgängig stellt einen umbenannten Ebenentyp in den Begrenzungen von Wänden nicht wieder her (benennen Sie ihn stattdessen zurück); `defaultStoryLevels` { reset: replace|append (die Vectorworks-Standards), delete: [index] (wie von getStories mit `includeDefaultLevels` gemeldet), add: [{ levelType, offset, layerName, scale, wallHeight }] (wird in der angegebenen Reihenfolge am Listenanfang hinzugefügt) }.
 
@@ -318,17 +318,17 @@ Gibt das Geschoss so zurück, wie getStories es auflistet, mit `applied`, `level
 | `name` | string |  | Das zu ändernde Geschoss. Lassen Sie den Parameter weg, um nur `levelTypes` und `defaultStoryLevels` zu ändern. |
 | `newName` | string |  | Wird auch in den IFC-Daten umbenannt. |
 | `affix` | string |  | Das neue Affix des Geschosses. |
-| `elevation` | number |  | Höhe in Welteinheiten. |
+| `elevation` | number |  | Höhe in maßstabsunabhängigen Einheiten. |
 | `mode` | string |  | Einer von: `single`, `currentAndAbove`, `currentAndBelow`, `all`. |
 | `removeLevels` | array of object |  | Die Ebenen, die aus dem Geschoss entfernt werden sollen. |
 | `removeLevels[].levelType` | string | Ja | Ebenentyp einer Geschossebene. |
 | `removeLevels[].deleteLayer` | boolean |  | Auch die Ebene dieser Geschossebene löschen. Nicht zulässig, wenn die Ebene Objekte enthält. Standardmäßig bleibt die Ebene erhalten. |
 | `setLevels` | array of object |  | Zu verschiebende Geschossebenen mit ihren Ebenen. |
 | `setLevels[].levelType` | string | Ja | Ebenentyp einer Geschossebene. |
-| `setLevels[].offset` | number | Ja | Neuer Versatz relativ zur Geschosshöhe, in Welteinheiten. |
+| `setLevels[].offset` | number | Ja | Neuer Versatz relativ zur Geschosshöhe, in maßstabsunabhängigen Einheiten. |
 | `addLevels` | array of object |  | Hinzuzufügende Geschossebenen, wie `levels` bei `createStory`. |
 | `addLevels[].levelType` | string | Ja | 1 bis 63 Zeichen. Das Geschoss darf diesen Ebenentyp noch nicht enthalten (verschieben Sie ihn mit `setLevels`). |
-| `addLevels[].offset` | number | Ja | Relativ zur Geschosshöhe, in Welteinheiten. |
+| `addLevels[].offset` | number | Ja | Relativ zur Geschosshöhe, in maßstabsunabhängigen Einheiten. |
 | `addLevels[].layerName` | string |  | Die Konstruktionsebene dieser Geschossebene. Ohne Angabe hat die Geschossebene keine Ebene. |
 | `addLevels[].createLayer` | boolean |  | Die Ebene erstellen, wenn das Dokument keine Ebene mit diesem Namen enthält. Standard: `true`. |
 | `addLevels[].scale` | number |  | Maßstab einer erstellten Ebene (1:scale). Standardwert (oder `0`): Maßstab der aktiven Ebene. |
@@ -345,10 +345,10 @@ Gibt das Geschoss so zurück, wie getStories es auflistet, mit `applied`, `level
 | `defaultStoryLevels.delete` | array of integer |  | Indizes der zu löschenden Standard-Geschossebenen, wie von `getStories` mit `includeDefaultLevels` gemeldet. |
 | `defaultStoryLevels.add` | array of object |  | Hinzuzufügende Standard-Geschossebenen; sie werden in der angegebenen Reihenfolge an den Anfang der Liste gesetzt. |
 | `defaultStoryLevels.add[].levelType` | string | Ja | Ebenentyp. |
-| `defaultStoryLevels.add[].offset` | number | Ja | Relativ zur Geschosshöhe, in Welteinheiten. |
+| `defaultStoryLevels.add[].offset` | number | Ja | Relativ zur Geschosshöhe, in maßstabsunabhängigen Einheiten. |
 | `defaultStoryLevels.add[].layerName` | string |  | Ebenenname der Geschossebene. |
 | `defaultStoryLevels.add[].scale` | number |  | Maßstab der Ebene (1:scale). Standard: `0` (Maßstab der aktiven Ebene); darf nicht negativ sein. |
-| `defaultStoryLevels.add[].wallHeight` | number |  | Wandhöhe der Ebene in Welteinheiten. Standard: `0`; darf nicht negativ sein. |
+| `defaultStoryLevels.add[].wallHeight` | number |  | Wandhöhe der Ebene in maßstabsunabhängigen Einheiten. Standard: `0`; darf nicht negativ sein. |
 
 **Ergebnis**
 
@@ -368,11 +368,11 @@ Gibt das Geschoss so zurück, wie getStories es auflistet, mit `applied`, `level
 
 Listet die Klassen des Dokuments auf und benennt die speziellen Klassen.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
-Listet die Klassen des Dokuments (die benannten Attributsätze, von denen Objekte Attribute übernehmen) mit Name, Index und Sichtbarkeit auf, außerdem `specialClasses`: die Namen der Klasse `none`, der integrierten Klasse `dimension` und der Klasse `default` des aktuellen Containers (normalerweise die aktive Klasse); createClass `guides` gibt die Klasse Guides zurück. Mit `detailed` werden außerdem Beschreibung, Kennzeichnungen für non-plot/use-at-creation, Stift (RGB-Farben und Farbtabellenindizes, lineWeightMils, opacity, raw style, styleKind, lineType), Füllung (RGB-Farben und Farbtabellenindizes, type, raw style, resource, opacity), Marker, Schlagschatten, Texturen (`texture`, `wallTextures` right/left/center, `roofTextures` top/edge/dormer) und Textstil jeder Klasse zurückgegeben.
+Listet die Klassen des Dokuments (die benannten Attributsätze, von denen Objekte Attribute übernehmen) mit Name, Index und Sichtbarkeit auf, außerdem `specialClasses`: die Namen der Klasse `none`, der integrierten Klasse `dimension` und der Klasse `default` des aktuellen Containers (normalerweise die aktive Klasse); createClass `guides` gibt die Klasse Guides zurück. Mit `detailed` werden außerdem Beschreibung, Kennzeichnungen für non-plot/use-at-creation, Stift (RGB-Farben und Farbtabellenindizes, lineWeightMils, opacity, raw style, styleKind, lineType), Füllung (RGB-Farben und Farbtabellenindizes, type, raw style, resource, opacity), Linienendzeichen, Schlagschatten, Texturen (`texture`, `wallTextures` right/left/center, `roofTextures` top/edge/dormer) und Textstil jeder Klasse zurückgegeben.
 
 Mit `includeGuestClasses` werden auch Klassen eingeschlossen, auf die aus anderen Dokumenten verwiesen wird.
 
@@ -400,14 +400,14 @@ Erstellt eine Klasse oder gibt die vorhandene Klasse mit diesem Namen zurück.
 
 **Details**
 
-Erstellt eine Klasse und gibt die vorhandene zurück, wenn der Name bereits vergeben ist. Verwenden Sie `guides` statt `name`, um die Klasse Guides (für Hilfsobjekte) abzurufen; sie wird bei Bedarf erstellt. Optional `description`; legen Sie `activate` fest, damit die Klasse zur aktiven Klasse wird und neue Objekte darin erstellt werden. Gibt den Klassennamen und den Index zurück.
+Erstellt eine Klasse und gibt die vorhandene zurück, wenn der Name bereits vergeben ist. Verwenden Sie `guides` statt `name`, um die Guides der Klasse (für Hilfsobjekte) abzurufen; sie wird bei Bedarf erstellt. Optional `description`; legen Sie `activate` fest, damit die Klasse zur aktiven Klasse wird und neue Objekte darin erstellt werden. Gibt den Klassennamen und den Index zurück.
 
 **Parameter**
 
 | Parameter | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `name` | string |  | Klassenname. Erforderlich, außer wenn `guides` auf `true` gesetzt ist. |
-| `guides` | boolean |  | `true`: statt der Klasse `name` die Klasse Guides zurückgeben. |
+| `guides` | boolean |  | `true`: statt der Klasse `name` die Guides der Klasse zurückgeben. |
 | `description` | string |  | Beschreibungstext. |
 | `activate` | boolean |  | Die Klasse als aktive Klasse festlegen. |
 
@@ -422,7 +422,7 @@ Erstellt eine Klasse und gibt die vorhandene zurück, wenn der Name bereits verg
 
 ### editClass
 
-Ändert eine Klasse: Beschreibung, Sichtbarkeit, Stift, Füllung, Marker, Schlagschatten und mehr.
+Ändert eine Klasse: Beschreibung, Sichtbarkeit, Stift, Füllung, Linienendzeichen, Schlagschatten und mehr.
 
 > **Auswirkung:** Bearbeiten · **Risiko:** low · **Rückgängig:** ein Schritt „MCP: editClass“ · **In runToolBatch:** ja
 
@@ -430,7 +430,8 @@ Erstellt eine Klasse und gibt die vorhandene zurück, wenn der Name bereits verg
 
 Ändert die Klasse `name` (bei Auslassung die aktive Klasse). Legt `description`, `visibility` (visible|grayed|invisible), `nonPlot`, `useAtCreation`, den Klassen-`pen` (foreColor, backColor, foreColorIndex, backColorIndex, lineWeightMils, opacity, style, lineType), `fill` (foreColor, backColor, foreColorIndex, backColorIndex, opacity, style, resource), gemeinsame `opacity`, `beginningMarker`/`endMarker`, `dropShadow`, `useTextures`/`texture`, `wallTextures` (right, left, center), `roofTextures` (top, edge, dormer), `useTextStyle`/`textStyle` oder `activate` fest.
 
-Farbindizes sind Indizes in der Dokumentfarbtabelle; ein Index, der dem aktuellen der Klasse entspricht, wird ignoriert. Daher kann eine mit getClasses ausgelesene Klasse mit bearbeiteter RGB-Farbe zurückgesendet werden; wenn beide Formen geändert werden, hat der Index Vorrang. Texturteile sind Indizes von Rendertexturen (0 = keine); unvollständige Marker-, Schlagschatten- und Texturteilobjekte behalten nicht angegebene Elemente bei.
+Farbindizes sind Indizes in der Dokumentfarbtabelle; ein Index, der dem aktuellen der Klasse entspricht, wird ignoriert. Daher kann eine mit getClasses ausgelesene Klasse mit bearbeiteter RGB-Farbe zurückgesendet werden; wenn beide Formen geändert werden, hat der Index Vorrang. Texturteile sind Indizes von Rendertexturen (0 = keine); unvollständige Ändert eine Klasse: Beschreibung, Sichtbarkeit, Stift, Füllung, Linienendzeichen, Schlagschatten und mehr.
+-, Schlagschatten- und Texturteilobjekte behalten nicht angegebene Elemente bei.
 
 `action` "delete" entfernt die Klasse und verschiebt ihre Objekte nach None. Objekte, deren Attribute auf „nach Klasse“ eingestellt sind, übernehmen diese Werte.
 
@@ -462,8 +463,8 @@ Farbindizes sind Indizes in der Dokumentfarbtabelle; ein Index, der dem aktuelle
 | `fill.style` | integer |  | Unveränderter Füllungsstilwert. |
 | `fill.resource` | integer |  | Interner Index einer Schraffur, Kachel, eines Farbverlaufs oder Bilds. |
 | `opacity` | integer |  | Deckkraft, 0–100. |
-| `beginningMarker` | [Marker](Attributes.md#linienendmarkierungen) |  | Anfangsmarkierung der Klasse. Nicht angegebene Elemente behalten ihren bisherigen Wert. |
-| `endMarker` | [Marker](Attributes.md#linienendmarkierungen) |  | Endmarkierung der Klasse. Nicht angegebene Elemente behalten ihren bisherigen Wert. |
+| `beginningMarker` | [Marker](Attributes.md#linienendzeichen) |  | Anfangs-Linienendzeichen der Klasse. Nicht angegebene Elemente behalten ihren bisherigen Wert. |
+| `endMarker` | [Marker](Attributes.md#linienendzeichen) |  | End-Linienendzeichen der Klasse. Nicht angegebene Elemente behalten ihren bisherigen Wert. |
 | `dropShadow` | [Schlagschatten](Attributes.md#schlagschatten) |  | Schlagschatten der Klasse. Nicht angegebene Elemente behalten ihren bisherigen Wert. |
 | `useTextures` | boolean |  | Die Texturen der Klasse verwenden. |
 | `texture` | integer |  | Render-Texturindex; `0` bedeutet keine. |
@@ -476,7 +477,7 @@ Farbindizes sind Indizes in der Dokumentfarbtabelle; ein Index, der dem aktuelle
 | `roofTextures.edge` | integer |  | Render-Texturindex für die Dachkante; `0` bedeutet keine. |
 | `roofTextures.dormer` | integer |  | Render-Texturindex für die Dachgauben; `0` bedeutet keine. |
 | `useTextStyle` | boolean |  | Den Textstil der Klasse verwenden. |
-| `textStyle` | integer |  | Name oder Ressourcen-UUID eines Textstils; eine leere Zeichenfolge bedeutet keinen Textstil. |
+| `textStyle` | integer |  | Name oder Zubehör-UUID eines Textstils; eine leere Zeichenfolge bedeutet keinen Textstil. |
 | `activate` | boolean |  | Die Klasse als aktive Klasse festlegen. |
 
 **Ergebnis**
@@ -521,7 +522,7 @@ Legt fest, was neue Objekte übernehmen und womit der Benutzer arbeiten kann: di
 
 Gibt die Einstellungen der primären und sekundären Einheiten des Dokuments zurück.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
@@ -592,19 +593,19 @@ Dieses Werkzeug benötigt keine Parameter.
 
 ### convertUnits
 
-Rechnet Längen zwischen Welteinheiten und Dokumenteinheiten um.
+Rechnet Längen zwischen maßstabsunabhängigen Einheiten und Dokumenteinheiten um.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
-Rechnet Längen zwischen den Welteinheiten um, die alle Werkzeuge dieser API verwenden, und den Dokumenteinheiten, die in der Vectorworks-Benutzeroberfläche angezeigt werden. `worldLength` wird als `inDocumentUnits`, `unitsLength` als `inWorldUnits` zurückgegeben.
+Rechnet Längen zwischen den maßstabsunabhängigen Einheiten um, die alle Werkzeuge dieser API verwenden, und den Dokumenteinheiten, die in der Vectorworks-Benutzeroberfläche angezeigt werden. `worldLength` wird als `inDocumentUnits`, `unitsLength` als `inWorldUnits` zurückgegeben.
 
 **Parameter**
 
 | Parameter | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `worldLength` | number |  | Länge in Welteinheiten. |
+| `worldLength` | number |  | Länge in maßstabsunabhängigen Einheiten. |
 | `unitsLength` | number |  | Länge in Dokumenteinheiten. |
 
 **Ergebnis**
@@ -612,7 +613,7 @@ Rechnet Längen zwischen den Welteinheiten um, die alle Werkzeuge dieser API ver
 | Schlüssel | Beschreibung |
 |---|---|
 | `inDocumentUnits` | Nur mit `worldLength`: diese Länge in Dokumenteinheiten. |
-| `inWorldUnits` | Nur mit `unitsLength`: diese Länge in Welteinheiten. |
+| `inWorldUnits` | Nur mit `unitsLength`: diese Länge in maßstabsunabhängigen Einheiten. |
 | `documentUnits` | Name der primären Dokumenteinheit. |
 
 
@@ -649,11 +650,11 @@ Verschiebt die Ansicht, legt den Zoom fest, verschiebt den Benutzernullpunkt ode
 
 Liest eine Kategorie der Dokumenteinstellungen aus.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
-Liest die Dokumenteinstellungen einer `category`: display (Rendering und Bildschirmanzeige), editing (Sitzung, Bemaßungen, Rückgängig, automatische Speicherung), snapping (SmartCursor), grid, stackLayers, text (Standardeinstellungen für neuen Text) oder defaultAttributes (Stift-/Füllungsfarben als RGB und Farbtabellenindex, Stile, Linienstärke, Füllungsressourcen, Deckkraft, Marker, Kennzeichen „nach Klasse“, Dokument-Schlagschatten und Klassen für neue Objekte und Bemaßungen).
+Liest die Dokumenteinstellungen einer `category`: display (Rendering und Bildschirmanzeige), editing (Sitzung, Bemaßungen, Rückgängig, automatische Speicherung), snapping (SmartCursor), grid, stackLayers, text (Standardeinstellungen für neuen Text) oder defaultAttributes (Stift-/Füllungsfarben als RGB und Farbtabellenindex, Stile, Linienstärke, Füllungen-Zubehör, Deckkraft, Endzeichen, Kennzeichen „nach Klasse“, Dokument-Schlagschatten und Klassen für neue Objekte und Bemaßungen).
 
 Lassen Sie `category` aus, um alle Einstellungen auszulesen. Mit category "variable" wird eine rohe Programmvariable gelesen, die durch `selector` und `type` angegeben wird (bool|uint8|int8|int16|int32|double|string).
 
@@ -679,8 +680,8 @@ Lassen Sie `category` aus, um alle Einstellungen auszulesen. Mit category "varia
 | `snapping` | Boolesche Werte: `snapToGrid`, `snapToObjects`, `snapToLoci`, `snapToEdgePoints`, `snapToSelectionOnly`, `snapToAngle`, `snapToIntersection`, `smartPoints`, `snapToDistance`, `smartEdge`, `constrainTangent`, `snapToEndPoint`, `snapToMidPoint`, `snapToCenter`, `snapToQuadrant`, `snapToInsertionPoint`, `snapToVertex`, `snapToEdge`, `snapToMasterPoints`, `snapToRelativeAngles`, `snapToAlternateCoordinateSystem`, `snapToAnglesFromAxes` (schreibgeschützt), `snapToCombinedPageArea`, `snapToIndividualPages`, `floatingDatum`, `showSnapBox`, `showSelectionBox`, `useEdgeOffset`, `useProportionalDivision`, `useMultipleDivisions`. Ganzzahl: `snapRadiusPixels`. Zahlen: `snapBoxRadius`, `selectionRadius`, `relativeAngle`, `alternateCoordinateSystemAngle`, `edgeOffsetDistance`, `proportionalPercent`, `divisionDistance`. Zeichenfolge: `snapAngles`. |
 | `grid` | Boolesche Werte: `showGrid`, `printGrid`, `snapToGrid`. Zahlen: `snapGridX`, `snapGridY`, `referenceGridX`, `referenceGridY`, `sheetLayerSnapGridX`, `sheetLayerSnapGridY`, `angle`, `angleY`. |
 | `stackLayers` | Boolesche Werte: `enabled`, `create2DObjects`, `ignoreOtherScales`, `restoreViews`, `centerView`, `showPageBoundary`, `onlyActiveLayer2DObjects`, `onlyStoryLayers`. |
-| `text` | `fontName` (Zeichenfolge), `size` (Zahl in Welteinheiten), `leading` (Zahl), `style` (Objekt mit den Booleschen Werten `bold`, `italic`, `underline`, `outline`, `shadow`), `justification` (`left`, `center` oder `right`), `verticalAlignment` (`topOfBox`, `topBaseline`, `centerOfBox`, `bottomBaseline` oder `bottomOfBox`), `lineSpacing` (`single`, `oneAndHalf`, `double` oder `custom`). |
-| `defaultAttributes` | Farben als RGB (`penForeColor`, `penBackColor`, `fillForeColor`, `fillBackColor`) und als Farbtabellenindizes (`penForeColorIndex`, `penBackColorIndex`, `fillForeColorIndex`, `fillBackColorIndex`); `penStyle`, `lineWeightMils`, `fillStyle`, `fillType` (schreibgeschützt), `hatch`, `gradient`, `imageFill`, `tile`, `penOpacity`, `fillOpacity`; Nach-Klasse-Flags `penColorsByClass`, `fillColorsByClass`, `penStyleByClass`, `lineWeightByClass`, `fillStyleByClass`, `penOpacityByClass`, `fillOpacityByClass`, `markersByClass`; `beginningMarker` und `endMarker` ([Markierungen](Attributes.md#linienendmarkierungen)); `documentDropShadow` (schreibgeschützt, [Schlagschatten](Attributes.md#schlagschatten)); `class` und `dimensionClass` (Klassennamen). |
+| `text` | `fontName` (Zeichenfolge), `size` (Zahl in maßstabsunabhängigen Einheiten), `leading` (Zahl), `style` (Objekt mit den Booleschen Werten `bold`, `italic`, `underline`, `outline`, `shadow`), `justification` (`left`, `center` oder `right`), `verticalAlignment` (`topOfBox`, `topBaseline`, `centerOfBox`, `bottomBaseline` oder `bottomOfBox`), `lineSpacing` (`single`, `oneAndHalf`, `double` oder `custom`). |
+| `defaultAttributes` | Farben als RGB (`penForeColor`, `penBackColor`, `fillForeColor`, `fillBackColor`) und als Farbtabellenindizes (`penForeColorIndex`, `penBackColorIndex`, `fillForeColorIndex`, `fillBackColorIndex`); `penStyle`, `lineWeightMils`, `fillStyle`, `fillType` (schreibgeschützt), `hatch`, `gradient`, `imageFill`, `tile`, `penOpacity`, `fillOpacity`; Nach-Klasse-Flags `penColorsByClass`, `fillColorsByClass`, `penStyleByClass`, `lineWeightByClass`, `fillStyleByClass`, `penOpacityByClass`, `fillOpacityByClass`, `markersByClass`; `beginningMarker` und `endMarker` ([Linienendzeichen](Attributes.md#linienendmarkierungen)); `documentDropShadow` (schreibgeschützt, [Schlagschatten](Attributes.md#schlagschatten)); `class` und `dimensionClass` (Klassennamen). |
 
 
 ### setPreferences
@@ -693,7 +694,7 @@ Schreibt Dokumenteinstellungen einer Kategorie.
 
 Schreibt Dokumenteinstellungen. `category` wählt die Gruppe (display, editing, snapping, grid, stackLayers, text, defaultAttributes), und `values` ist ein Objekt mit den Einstellungsnamen, die getPreferences zurückgibt. Nur vorhandene Elemente werden geschrieben; das Ergebnis gibt an, welche erfolgreich waren.
 
-**Nur lesend:** snapToAnglesFromAxes, fillType und documentDropShadow. Bei defaultAttributes werden Farben als RGB (penForeColor, ...) oder Farbtabellenindizes (penForeColorIndex, ...) angegeben; ein Index, der dem aktuellen entspricht, wird ignoriert. Daher können mit getPreferences ausgelesene Werte mit geänderter RGB-Farbe zurückgesendet werden; werden beide Formen geändert, hat der Index Vorrang. beginningMarker/endMarker übernehmen unvollständige Markerobjekte; die Kennzeichen „nach Klasse“ können – mit Ausnahme von penOpacityByClass/fillOpacityByClass – nur eingeschaltet werden (ein ausdrücklich geschriebener Wert schaltet eines aus). Mit category "variable" wird die rohe Programmvariable `selector` vom Typ `type` auf `value` gesetzt.
+**Nur lesen:** snapToAnglesFromAxes, fillType und documentDropShadow. Bei defaultAttributes werden Farben als RGB (penForeColor, ...) oder Farbtabellenindizes (penForeColorIndex, ...) angegeben; ein Index, der dem aktuellen entspricht, wird ignoriert. Daher können mit getPreferences ausgelesene Werte mit geänderter RGB-Farbe zurückgesendet werden; werden beide Formen geändert, hat der Index Vorrang. beginningMarker/endMarker übernehmen unvollständige Linienendzeichenobjekte; die Kennzeichen „nach Klasse“ können – mit Ausnahme von penOpacityByClass/fillOpacityByClass – nur eingeschaltet werden (ein ausdrücklich geschriebener Wert schaltet eines aus). Mit category "variable" wird die rohe Programmvariable `selector` vom Typ `type` auf `value` gesetzt.
 
 **Parameter**
 
@@ -712,7 +713,7 @@ Schreibt Dokumenteinstellungen. `category` wählt die Gruppe (display, editing, 
 | `applied` | Für eine Kategorie: ein Eintrag pro Einstellung, die im Aufruf angegeben wurde; `true`, wenn Vectorworks sie akzeptiert hat. Für `variable`: `true`, wenn die Variable geschrieben wurde. |
 | `selector` | Mit `variable`: der geschriebene Selektor. |
 
-In `defaultAttributes` enthält `applied` diese Schlüssel: `colors` (RGB-Farben), `colorIndices` (Farbtabellenindizes; `false`, wenn ein Index keine Ganzzahl im gültigen Farbindexbereich ist), die Nach-Klasse-Flags, `penStyle`, `lineWeightMils`, `fillStyle`, `hatch`, `gradient`, `imageFill`, `tile`, `opacity` (`penOpacity` und `fillOpacity`; der ausgelassene Wert behält seine Einstellung), `opacityByClass` (`penOpacityByClass` und `fillOpacityByClass`; der ausgelassene Wert behält seine Einstellung), `beginningMarker`, `endMarker` (bei einer partiellen Markierung bleiben ausgelassene Elemente unverändert) sowie `class` und `dimensionClass` (`false`, wenn die Klasse nicht existiert). Die Kategorie `text` enthält `applied.style` für ihr `style`-Objekt; nur vorhandene Elemente werden geändert.
+In `defaultAttributes` enthält `applied` diese Schlüssel: `colors` (RGB-Farben), `colorIndices` (Farbtabellenindizes; `false`, wenn ein Index keine Ganzzahl im gültigen Farbindexbereich ist), die Nach-Klasse-Flags, `penStyle`, `lineWeightMils`, `fillStyle`, `hatch`, `gradient`, `imageFill`, `tile`, `opacity` (`penOpacity` und `fillOpacity`; der ausgelassene Wert behält seine Einstellung), `opacityByClass` (`penOpacityByClass` und `fillOpacityByClass`; der ausgelassene Wert behält seine Einstellung), `beginningMarker`, `endMarker` (bei partiellen Linienendzeichen bleiben ausgelassene Elemente unverändert) sowie `class` und `dimensionClass` (`false`, wenn die Klasse nicht existiert). Die Kategorie `text` enthält `applied.style` für ihr `style`-Objekt; nur vorhandene Elemente werden geändert.
 
 Fehler: `unknown 'category' (display, editing, snapping, grid, stackLayers, text, defaultAttributes, variable)`; `unknown variable 'type': <type>`.
 
@@ -727,7 +728,7 @@ Fragt die aktuelle Auswahl ab und bearbeitet sie: ausgewählte Objekte auflisten
 
 | Werkzeug | Auswirkung | Risiko | Zusammenfassung |
 |---|---|---|---|
-| [`getSelection`](#getselection) | Nur lesend | low | Listet die ausgewählten Objekte aller Ebenen sowie die Begrenzungen der Auswahl auf. |
+| [`getSelection`](#getselection) | Nur lesen | low | Listet die ausgewählten Objekte aller Ebenen sowie die Begrenzungen der Auswahl auf. |
 | [`selectObjects`](#selectobjects) | Bearbeiten | medium | Wählt Objekte anhand von Kriterien oder UUID aus bzw. ab oder wählt alle oder keine aus. |
 | [`editSelection`](#editselection) | Bearbeiten | medium | Verschiebt, dreht, skaliert, dupliziert, gruppiert, löscht oder klassifiziert die Auswahl neu. |
 
@@ -735,7 +736,7 @@ Fragt die aktuelle Auswahl ab und bearbeitet sie: ausgewählte Objekte auflisten
 
 Listet die ausgewählten Objekte aller Ebenen sowie die Begrenzungen der Auswahl auf.
 
-> **Auswirkung:** Nur lesend · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
+> **Auswirkung:** Nur lesen · **Risiko:** low · **Rückgängig:** keiner · **In runToolBatch:** zulässig
 
 **Details**
 
@@ -796,7 +797,7 @@ Verschiebt, dreht, skaliert, dupliziert, gruppiert, löscht oder klassifiziert d
 
 **Details**
 
-Wirkt auf die gesamte Auswahl der Arbeitsebenen (siehe `workingLayers` in getSelection). `action`: move (benötigt `offset`), rotate (`angle` im Bogenmaß, `center`), scale (`scaleX`,`scaleY`,`center`), duplicate (`offset`), group, delete oder setClass (`class`; `useClassAttributes` legt außerdem alle Objektattribute auf „nach Klasse“ fest). `group` verschiebt die ausgewählten Objekte in eine neue Gruppe auf der aktiven Ebene (oder in die Gruppe/Symboldefinition, die gerade bearbeitet wird), wählt die Gruppe aus und gibt sie mit `groupedCount` zurück. Ausgewählte Objekte, die eine Gruppe nicht aufnehmen kann, z. B. in Wände eingesetzte Türen und Fenster sowie Mitglieder eines Plug-in-Objekts oder eines Dachs, bleiben an ihrem Platz (`ungroupedCount`). Wenn kein ausgewähltes Objekt gruppiert werden kann, schlägt der Aufruf fehl und ändert nichts.
+Wirkt auf die gesamte Auswahl der Arbeitsebenen (siehe `workingLayers` in getSelection). `action`: move (benötigt `offset`), rotate (`angle` im Bogenmaß, `center`), scale (`scaleX`,`scaleY`,`center`), duplicate (`offset`), group, delete oder setClass (`class`; `useClassAttributes` legt außerdem alle Objektattribute auf „nach Klasse“ fest). `group` verschiebt die ausgewählten Objekte in eine neue Gruppe auf der aktiven Ebene (oder in die Gruppe/Symboldefinition, die gerade bearbeitet wird), wählt die Gruppe aus und gibt sie mit `groupedCount` zurück. Ausgewählte Objekte, die eine Gruppe nicht aufnehmen kann, z. B. in Wände eingesetzte Türen und Fenster sowie Mitglieder eines Intelligenten Objekts oder eines Dachs, bleiben an ihrem Platz (`ungroupedCount`). Wenn kein ausgewähltes Objekt gruppiert werden kann, schlägt der Aufruf fehl und ändert nichts.
 
 Bearbeiten &gt; Rückgängig macht die Gruppierung rückgängig, setzt die Objekte an ihre vorherige Position zurück und entfernt die Gruppe.
 
@@ -805,7 +806,7 @@ Bearbeiten &gt; Rückgängig macht die Gruppierung rückgängig, setzt die Objek
 | Parameter | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `action` | string | Ja | Einer von: `move`, `rotate`, `scale`, `duplicate`, `group`, `delete`, `setClass`. |
-| `offset` | [Punkt](Common.md#punkte) |  | Nur für `move` und `duplicate`: Verschiebungsabstand in Welteinheiten. Standard: (0,0). |
+| `offset` | [Punkt](Common.md#punkte) |  | Nur für `move` und `duplicate`: Verschiebungsabstand in maßstabsunabhängigen Einheiten. Standard: (0,0). |
 | `angle` | number |  | Winkel im Bogenmaß, gegen den Uhrzeigersinn. |
 | `center` | [Punkt](Common.md#punkte) |  | Mittelpunkt. |
 | `scaleX` | number |  | Nur für `scale`: Skalierungsfaktor entlang der x-Achse. Standard: 1. Ein Faktor von 0 schlägt fehl (`ok` ist dann `false`). |
