@@ -64,7 +64,7 @@ Claude Code uses the same bundle inside a local plugin. You do not need to insta
 
 ## Gemini or Antigravity by Google
 
-Antigravity in the Gemini desktop app connects directly to the HTTP URL, which you add to a configuration file. No plugin or bundle is needed. These steps are for macOS; Windows is similar.
+Antigravity desktop app (or Antigravity in the Gemini desktop app) connects directly to the HTTP URL, which you add to a configuration file. No plugin file or bundle is needed. These steps are for macOS; Windows is similar.
 
 ### Step 1: Start the Vectorworks MCP Server
 
@@ -74,15 +74,15 @@ Antigravity in the Gemini desktop app connects directly to the HTTP URL, which y
 
 3. Click Copy URL—for me it was `http://localhost:8765` — (Vectorworks may assign a different port if **8765** is busy). Keep the server running while using Antigravity.
 
-### Step 2: Switch to Antigravity or Antigravity in Gemini for Mac
+### Step 2: Switch to Antigravity
 
 1. Open the Gemini or Antigravity desktop app on your Mac.
 
 2. If you're in Gemini click on Antigravity at the top of the window (you can toggle back to standard Gemini chat anytime with `Cmd + Shift + A`).
 
-### Step 3: Verify MCP Support in Customisations
+### Step 3: Verify MCP Support in Plugins
 
-1. Under **Settings > General**, make sure you're using Software Engineering interface layout, otherwise you won't see the MCP Server under Plugins.
+1. Under **Settings > General**, make sure you're using _Software Engineering_ interface layout, otherwise you won't see the MCP Server under _Plugins_.
 
 2. Open *Plugins* in the sidebar and select the **Installed** tab.
 
@@ -92,7 +92,7 @@ Antigravity in the Gemini desktop app connects directly to the HTTP URL, which y
 
 ### Step 4: Add Vectorworks and Restart
 
-1. Open `~/.gemini/config/mcp_config.json` in a plain-text editor (ensure smart quotes are disabled and keep the exact filename `mcp_config.json`). You can paste the above file path into **Finder > Go > Go to Folder** to open it.
+1. Open `~/.gemini/config/mcp_config.json` in a plain-text editor (ensure smart quotes are disabled and keep the exact filename `mcp_config.json`). On macOS you can paste the above file path into **Finder > Go > Go to Folder** to open it.
 
 2. Paste the following configuration into the file (if you already have other servers configured, merge the "vectorworks" entry inside "mcpServers") and make sure to replace `http://localhost:8765` with the URL you copied in step one if it's different:
 
